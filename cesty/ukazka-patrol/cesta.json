@@ -1,0 +1,455 @@
+{
+ "format": "cestopis",
+ "verze": 2,
+ "cesta": {
+  "nazev": "Patrolem do bláta a na Eskách kolem",
+  "perex": "Dva lidé, jeden Patrol, dvě Esky. Co se mohlo stát, to se stalo.",
+  "poznamka": "smyšlená ukázka",
+  "casovePasmo": "Europe/Prague",
+  "kilometrovnik": {
+   "zpusob": "druhy"
+  }
+ },
+ "lide": [
+  {
+   "id": "ridic",
+   "postava": "dospely",
+   "doplnky": [
+    "cepice"
+   ],
+   "barvy": {
+    "triko": "#6b4a35",
+    "cepice": "#14302a"
+   }
+  },
+  {
+   "id": "spolujezdec",
+   "postava": "dospely",
+   "uces": "dlouhe",
+   "barvy": {
+    "triko": "#d99a2b",
+    "vlasy": "#7a4327"
+   }
+  }
+ ],
+ "prostredky": [
+  {
+   "id": "patrol",
+   "druh": "patrol",
+   "doplnky": [
+    "box",
+    "markyza",
+    "snorchl"
+   ]
+  },
+  {
+   "id": "esky",
+   "druh": "eska",
+   "nazev": "Na Eskách",
+   "doplnky": [
+    "brasny",
+    "bidon"
+   ]
+  }
+ ],
+ "useky": [
+  {
+   "doprava": "patrol",
+   "od": "2026-06-12T14:00:00+02:00",
+   "do": "2026-06-12T17:10:00+02:00",
+   "odkud": "Březová",
+   "kam": "Lesní louka",
+   "presnost": "odhad"
+  },
+  {
+   "doprava": "kemp-u-auta",
+   "od": "2026-06-12T17:10:00+02:00",
+   "do": "2026-06-13T09:30:00+02:00",
+   "odkud": "Lesní louka",
+   "kam": "Lesní louka",
+   "presnost": "odhad"
+  },
+  {
+   "doprava": "esky",
+   "od": "2026-06-13T09:30:00+02:00",
+   "do": "2026-06-13T13:00:00+02:00",
+   "odkud": "Lesní louka",
+   "kam": "Lesní louka",
+   "presnost": "odhad"
+  },
+  {
+   "doprava": "kemp-u-auta",
+   "od": "2026-06-13T13:00:00+02:00",
+   "do": "2026-06-13T15:30:00+02:00",
+   "odkud": "Lesní louka",
+   "kam": "Lesní louka",
+   "presnost": "odhad"
+  },
+  {
+   "doprava": "patrol",
+   "od": "2026-06-13T15:30:00+02:00",
+   "do": "2026-06-13T17:30:00+02:00",
+   "odkud": "Lesní louka",
+   "kam": "Březová",
+   "presnost": "odhad"
+  }
+ ],
+ "trasa": [
+  {
+   "cas": "2026-06-12T14:00:00+02:00",
+   "km": 0,
+   "vyska": 310
+  },
+  {
+   "cas": "2026-06-12T14:50:00+02:00",
+   "km": 48,
+   "vyska": 360
+  },
+  {
+   "cas": "2026-06-12T15:40:00+02:00",
+   "km": 82,
+   "vyska": 520
+  },
+  {
+   "cas": "2026-06-12T16:05:00+02:00",
+   "km": 86,
+   "vyska": 560
+  },
+  {
+   "cas": "2026-06-12T16:50:00+02:00",
+   "km": 86,
+   "vyska": 560
+  },
+  {
+   "cas": "2026-06-12T17:10:00+02:00",
+   "km": 90,
+   "vyska": 590
+  },
+  {
+   "cas": "2026-06-13T09:30:00+02:00",
+   "km": 90,
+   "vyska": 590
+  },
+  {
+   "cas": "2026-06-13T10:15:00+02:00",
+   "km": 100,
+   "vyska": 650
+  },
+  {
+   "cas": "2026-06-13T11:00:00+02:00",
+   "km": 108,
+   "vyska": 560
+  },
+  {
+   "cas": "2026-06-13T11:35:00+02:00",
+   "km": 108,
+   "vyska": 560
+  },
+  {
+   "cas": "2026-06-13T13:00:00+02:00",
+   "km": 124,
+   "vyska": 590
+  },
+  {
+   "cas": "2026-06-13T15:30:00+02:00",
+   "km": 124,
+   "vyska": 590
+  },
+  {
+   "cas": "2026-06-13T16:20:00+02:00",
+   "km": 160,
+   "vyska": 420
+  },
+  {
+   "cas": "2026-06-13T17:30:00+02:00",
+   "km": 214,
+   "vyska": 310
+  }
+ ],
+ "okoli": [
+  {
+   "odKm": 0,
+   "doKm": 8,
+   "typ": "mesto"
+  },
+  {
+   "odKm": 8,
+   "doKm": 40,
+   "typ": "pole"
+  },
+  {
+   "odKm": 40,
+   "doKm": 46,
+   "typ": "vesnice"
+  },
+  {
+   "odKm": 46,
+   "doKm": 78,
+   "typ": "les"
+  },
+  {
+   "odKm": 78,
+   "doKm": 92,
+   "typ": "louka"
+  },
+  {
+   "odKm": 92,
+   "doKm": 99,
+   "typ": "les"
+  },
+  {
+   "odKm": 99,
+   "doKm": 102,
+   "typ": "skaly"
+  },
+  {
+   "odKm": 102,
+   "doKm": 111,
+   "typ": "les"
+  },
+  {
+   "odKm": 111,
+   "doKm": 114,
+   "typ": "voda"
+  },
+  {
+   "odKm": 114,
+   "doKm": 120,
+   "typ": "vesnice"
+  },
+  {
+   "odKm": 120,
+   "doKm": 130,
+   "typ": "louka"
+  },
+  {
+   "odKm": 130,
+   "doKm": 165,
+   "typ": "les"
+  },
+  {
+   "odKm": 165,
+   "doKm": 206,
+   "typ": "pole"
+  },
+  {
+   "odKm": 206,
+   "doKm": 214,
+   "typ": "mesto"
+  }
+ ],
+ "mista": [
+  {
+   "km": 0,
+   "nazev": "Březová"
+  },
+  {
+   "km": 90,
+   "nazev": "Lesní louka"
+  },
+  {
+   "km": 100,
+   "nazev": "Vyhlídka",
+   "vyska": 650
+  },
+  {
+   "km": 124,
+   "nazev": "Lesní louka"
+  },
+  {
+   "km": 214,
+   "nazev": "Březová"
+  }
+ ],
+ "slunce": [
+  {
+   "den": "2026-06-12",
+   "vychod": "2026-06-12T04:55:00+02:00",
+   "zapad": "2026-06-12T21:05:00+02:00"
+  },
+  {
+   "den": "2026-06-13",
+   "vychod": "2026-06-13T04:55:00+02:00",
+   "zapad": "2026-06-13T21:05:00+02:00"
+  }
+ ],
+ "dny": [
+  {
+   "den": "2026-06-12",
+   "nazev": "Zkratka přes louku"
+  },
+  {
+   "den": "2026-06-13",
+   "nazev": "Kolečko na Eskách"
+  }
+ ],
+ "pocasi": [
+  {
+   "cas": "2026-06-12T13:00:00+02:00",
+   "teplota": 17,
+   "oblacnost": 95,
+   "srazky": 1.2,
+   "vitr": 14,
+   "kod": 61,
+   "zdroj": "rucne"
+  },
+  {
+   "cas": "2026-06-12T15:00:00+02:00",
+   "teplota": 16,
+   "oblacnost": 95,
+   "srazky": 2.4,
+   "vitr": 15,
+   "kod": 63,
+   "zdroj": "rucne"
+  },
+  {
+   "cas": "2026-06-12T16:00:00+02:00",
+   "teplota": 16,
+   "oblacnost": 85,
+   "srazky": 0.6,
+   "vitr": 12,
+   "kod": 61,
+   "zdroj": "rucne"
+  },
+  {
+   "cas": "2026-06-12T17:00:00+02:00",
+   "teplota": 17,
+   "oblacnost": 55,
+   "srazky": 0,
+   "vitr": 9,
+   "kod": 2,
+   "zdroj": "rucne"
+  },
+  {
+   "cas": "2026-06-12T20:00:00+02:00",
+   "teplota": 15,
+   "oblacnost": 20,
+   "srazky": 0,
+   "vitr": 6,
+   "kod": 1,
+   "zdroj": "rucne"
+  },
+  {
+   "cas": "2026-06-12T23:00:00+02:00",
+   "teplota": 11,
+   "oblacnost": 10,
+   "srazky": 0,
+   "vitr": 5,
+   "kod": 0,
+   "zdroj": "rucne"
+  },
+  {
+   "cas": "2026-06-13T05:00:00+02:00",
+   "teplota": 8,
+   "oblacnost": 15,
+   "srazky": 0,
+   "vitr": 4,
+   "kod": 0,
+   "zdroj": "rucne"
+  },
+  {
+   "cas": "2026-06-13T09:00:00+02:00",
+   "teplota": 16,
+   "oblacnost": 10,
+   "srazky": 0,
+   "vitr": 7,
+   "kod": 0,
+   "zdroj": "rucne"
+  },
+  {
+   "cas": "2026-06-13T12:00:00+02:00",
+   "teplota": 22,
+   "oblacnost": 25,
+   "srazky": 0,
+   "vitr": 9,
+   "kod": 1,
+   "zdroj": "rucne"
+  },
+  {
+   "cas": "2026-06-13T15:00:00+02:00",
+   "teplota": 24,
+   "oblacnost": 35,
+   "srazky": 0,
+   "vitr": 10,
+   "kod": 2,
+   "zdroj": "rucne"
+  },
+  {
+   "cas": "2026-06-13T18:00:00+02:00",
+   "teplota": 22,
+   "oblacnost": 30,
+   "srazky": 0,
+   "vitr": 8,
+   "kod": 1,
+   "zdroj": "rucne"
+  }
+ ],
+ "obsah": [
+  {
+   "cas": "2026-06-12T14:45:00+02:00",
+   "typ": "text",
+   "nadpis": "Prší od rána",
+   "text": "Předpověď slibovala přeháňky. Zatím drží jedna, dlouhá čtyřicet kilometrů."
+  },
+  {
+   "cas": "2026-06-12T16:25:00+02:00",
+   "typ": "text",
+   "nadpis": "Zkratka přes louku",
+   "text": "Na mapě to byla cesta. Patrol si sedl až po nápravy a kola jen rozhazují bláto."
+  },
+  {
+   "cas": "2026-06-12T18:30:00+02:00",
+   "typ": "text",
+   "nadpis": "Markýza venku, vaří se",
+   "text": "Všech 270 stupňů nad hlavou, stůl, dvě židle a konečně sucho."
+  },
+  {
+   "cas": "2026-06-12T21:30:00+02:00",
+   "typ": "text",
+   "nadpis": "Fólie do oken",
+   "text": "Spíme vzadu v Patrolu. Bláto z podběhů opadává celou noc."
+  },
+  {
+   "cas": "2026-06-13T10:10:00+02:00",
+   "typ": "text",
+   "nadpis": "Do kopce bez převodů",
+   "text": "Eska jede, dokud jede člověk."
+  },
+  {
+   "cas": "2026-06-13T11:15:00+02:00",
+   "typ": "text",
+   "nadpis": "Zadní duše",
+   "text": "Trn, jak jinak. Brašny dolů, kolo na řídítka a lepíme."
+  },
+  {
+   "cas": "2026-06-13T14:00:00+02:00",
+   "typ": "text",
+   "nadpis": "Oběd pod markýzou",
+   "text": "Kolečko má čtyřiatřicet kilometrů a jednu záplatu."
+  },
+  {
+   "cas": "2026-06-13T16:30:00+02:00",
+   "typ": "text",
+   "nadpis": "Domů po silnici",
+   "text": "Zkratky už dnes nehledáme."
+  }
+ ],
+ "udalosti": [
+  {
+   "cas": "2026-06-12T16:05:00+02:00",
+   "do": "2026-06-12T16:50:00+02:00",
+   "typ": "zapadnuti-v-blate",
+   "nadpis": "Zapadli jsme",
+   "text": "Lopata, desky a tlačit.",
+   "kdo": "ridic"
+  },
+  {
+   "cas": "2026-06-13T11:00:00+02:00",
+   "do": "2026-06-13T11:35:00+02:00",
+   "typ": "pichnuti",
+   "nadpis": "Píchnutá Eska",
+   "text": "Pětatřicet minut i s hledáním lepidla.",
+   "kdo": "spolujezdec"
+  }
+ ]
+}

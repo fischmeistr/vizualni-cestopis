@@ -12,8 +12,9 @@
 @font-face{font-family:'Barlow Condensed';font-weight:700;font-display:swap;src:url(pismo/barlow-condensed-latin-ext-700-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0}
 
 *{box-sizing:border-box}
-body{margin:0;background:#c8e7ee}
-#okno{position:fixed;inset:0;overflow:hidden;color:#14302a;font-family:Barlow,'Segoe UI',sans-serif;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;outline:0}
+html{background:#14302a;-webkit-text-size-adjust:100%}
+body{margin:0}
+#okno{position:fixed;inset:0 0 env(safe-area-inset-bottom);overflow:hidden;color:#14302a;font-family:Barlow,'Segoe UI',sans-serif;touch-action:pan-y;overscroll-behavior:none;user-select:none;-webkit-user-select:none;cursor:grab;outline:0}
 #okno:focus-visible{box-shadow:inset 0 0 0 4px #c92b25}
 #plocha{position:absolute;left:0;top:0;transform-origin:0 0}
 #zprava{position:absolute;left:24px;right:24px;top:45%;margin:0;text-align:center;font-size:20px;font-weight:600}
@@ -50,35 +51,51 @@ svg{display:block}
 .karta.tmava{background:#14302a;color:#fff}
 .karta h2,.karta p{margin:0}
 .karta .text{height:100%;padding:48px;display:flex;flex-direction:column;justify-content:center;gap:16px}
-.karta .text h2{font-size:42px;line-height:1.06}.karta .text.titul h2{font-size:56px}
-.karta .text p{font-size:19px;line-height:1.48;max-width:520px}
+.karta .text h2{font-size:calc(42px*var(--m,1));line-height:1.06}.karta .text.titul h2{font-size:calc(56px*var(--m,1))}
+.karta .text p{font-size:calc(19px*var(--m,1));line-height:1.48;max-width:520px}
 .karta .text .souhrn{font-size:17px;line-height:1.4;font-weight:600;color:#ffd27a}
 .karta .plna{height:100%;display:flex;flex-direction:column}
 .obrazek{position:relative;flex:1 1 0;min-height:0}
 .obrazek img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.obrazek svg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+.pustit{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px;border-radius:42px;background:#fff;display:grid;place-items:center;padding-left:6px}
+.obrazek video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}.obrazek .chyba{position:absolute;left:0;right:0;bottom:0;padding:10px;background:#c92b25;color:#fff;text-align:center}
+.posuvna.text,.posuvna .popis{justify-content:flex-start;overflow-y:auto}
 .plna .popis{padding:14px 22px 18px}.plna h2{font-size:22px;line-height:1.2}.plna p{margin-top:3px;font-size:16px;line-height:1.35}
 .pulena{height:100%;display:flex}.pulena .obrazek{flex:0 0 58%}
 .pulena .popis{flex:1 1 0;min-width:0;padding:22px 24px;display:flex;flex-direction:column;justify-content:center;gap:10px}
-.pulena h2{font-size:26px;line-height:1.12}.pulena p{font-size:17px;line-height:1.45}
+.pulena h2{font-size:calc(26px*var(--m,1));line-height:1.12}.pulena p{font-size:calc(17px*var(--m,1));line-height:1.45}
 .zavoj{position:absolute;inset:0;pointer-events:none}
 .ram{transform:translate(-50%,-12px);border:12px solid;border-radius:34px;pointer-events:none;box-shadow:0 0 0 3px #fff}
 .pocasi{position:absolute;height:36px;padding:0 16px 0 12px;border-radius:18px;background:#fff;display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:16px;font-weight:600}
 .pocasi span+span{font-weight:500}
-header{position:absolute;left:0;right:0;top:0;padding:12px 24px;pointer-events:none;display:flex;align-items:center;justify-content:space-between;gap:20px}
+header{position:absolute;left:0;right:0;top:0;padding:12px max(24px,env(safe-area-inset-right)) 12px max(24px,env(safe-area-inset-left));pointer-events:none;display:flex;align-items:center;justify-content:space-between;gap:12px}
 header h1{max-width:360px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0;font-size:18px;line-height:24px;font-weight:700}header h1 span{font-weight:500}
 nav{margin-left:auto;pointer-events:auto;display:flex;gap:6px;align-items:center}
 button{border:0;padding:0;cursor:pointer;font:600 16px Barlow,sans-serif;color:inherit}
 button:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
 .dny{flex:none;display:flex;align-items:center;height:44px;margin-right:6px;border-radius:22px;background:#14302a;color:#fff}
 .dny button{width:44px;height:44px;background:none;display:grid;place-items:center}
-.dny span{min-width:128px;text-align:center;white-space:nowrap;font-weight:600}
+.dny span{min-width:128px;text-align:center;white-space:nowrap}.dny b{display:block;font-weight:600}.dny small{display:block;font-size:14px;line-height:16px;font-weight:500}.dny small:empty{display:none}
+.zpet{flex:none;pointer-events:auto;width:44px;height:44px;border-radius:22px;background:rgba(255,255,255,.8);color:#14302a;display:grid;place-items:center}.zpet:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
 .useky{min-width:0;overflow-x:auto;display:flex;gap:6px;scrollbar-width:none}
 .useky button{height:44px;padding:0 14px;flex:none;border-radius:22px;background:rgba(255,255,255,.8)}
 .useky button.ted{background:#14302a;color:#fff}
 .hrat{flex:none;width:44px;height:44px;border-radius:22px;background:#c92b25;display:grid;place-items:center}
 .uzke header{padding:12px 16px}
-.uzke nav{max-width:100%}
-.uzke .karta .text{padding:26px}.uzke .karta .text h2{font-size:32px}.uzke .karta .text.titul h2{font-size:40px}
+.uzke nav{min-width:0;flex:1;justify-content:flex-end}.uzke .dny{margin-right:auto;margin-left:auto;padding:0 6px}.nizke header h1{max-width:260px;padding:6px 14px;border-radius:18px;background:rgba(255,255,255,.85);color:#14302a!important}
+.uzke .karta .text{padding:26px}.uzke .karta .text h2{font-size:calc(32px*var(--m,1))}.uzke .karta .text.titul h2{font-size:calc(40px*var(--m,1))}
 .uzke .pulena{flex-direction:column}.uzke .pulena .obrazek{flex-basis:44%}
 @media (prefers-reduced-motion:reduce){.dest svg{animation:none}}
+
+.seznam body{background:#c8e7ee;color:#14302a;font-family:Barlow,'Segoe UI',sans-serif}
+.cesty{max-width:1080px;margin:0 auto;padding:clamp(28px,6vw,64px) max(20px,env(safe-area-inset-left)) 56px}
+.cesty h1{margin:0 0 24px;font-size:clamp(38px,7vw,60px);line-height:1.05}.cesty h2{margin:48px 0 18px;font-size:24px}
+.mriz{display:grid;gap:22px}
+.cesta{display:flex;flex-direction:column;overflow:hidden;border-radius:22px;background:#fff;color:inherit;text-decoration:none;box-shadow:0 0 0 3px #fff}
+.cesta:hover,.cesta:focus-visible{outline:0;box-shadow:0 0 0 3px #fff,0 0 0 10px #c92b25}
+.cesta .horni{display:flex;flex:1}.cesta .foto{position:relative;flex:0 0 38%;min-height:250px}.cesta img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cesta .slova{flex:1;min-width:0;padding:24px 28px 18px}
+.cesta h3{margin:0;font-size:30px;line-height:1.12}.cesta p{margin:8px 0 0;font-size:17px;line-height:1.45;max-width:58ch}.cesta .kdy{margin-top:4px;font-weight:600}.cesta .delky{font-size:16px;color:#3e5a52}
+.profil{display:block;width:100%;height:76px;background:#dff1f4}
+@media(min-width:900px){h2+.mriz{grid-template-columns:1fr 1fr}h2+.mriz .foto{display:none}}
+@media(max-width:560px){.cesta .horni{display:block}.cesta .foto{min-height:190px}.cesta .slova{padding:18px 20px 16px}.cesta h3{font-size:26px}}
