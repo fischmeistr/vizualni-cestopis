@@ -108,7 +108,7 @@ export class Scena {
     const p = this.info(m), dal = useky.slice(i + 1).find((s) => s.m === m || (this.info(s.m).odstavene || {}).skupina === q.skupina), el = g(this.v.kulisy);
     let x = u + p.dily.reduce((a, d) => a + d.delka, 0) / 2;
     for (const d of p.dily) { x -= d.delka / 2; kresba(g(el, { transform: 'translate(' + r1(x) + ' ' + r1(this.py(x) - 1) + ') rotate(' + r1(this.sklon(x, d.delka * 0.32)) + ')' }), this.k, d.kresba, p.barvy, p.doplnky); x -= d.delka / 2; }
-    this.odstavene.push({ el, q, od: useky[i].a, po: useky[i].b, do: dal ? dal.a : Infinity });
+    this.odstavene.push({ el, q, doplnky: p.doplnky || [], od: useky[i].a, po: useky[i].b, do: dal ? dal.a : Infinity });
   }
   sklon(x, pul) { return Math.atan2(this.py(x + pul) - this.py(x - pul), 2 * pul) * 57.2958; }
 
@@ -184,8 +184,9 @@ export class Scena {
         q.venku.nastav({ x: w, y: py(w) + 1, uhel: z && z.poza === 'lezi' ? this.sklon(w, 25) * k : 0, poza: p.pobyt ? naMiste : p.naOsobu ? 'chuze' : p.poza || 'stoji', do: z ? z.poza : jede || p.pobyt ? null : p.pozaStani || 'stoji', k: q.dil ? 1 : z ? k : jede || p.pobyt ? 0 : 1, draha: u, cas: x });
       }
     }
-    // rekvizity: jen když mají důvod
-    const chci = [...(p.rekvizity || []).map((q) => [q, (!q.hodiny || vHodinach(hodina, q.hodiny)) && (!q.vecer || vecer) ? q.nabeh ? Math.max(0.02, Math.min(1, (x - s.a) / 60, (s.b - x) / 60)) : 1 : 0]), ...((R && R.rekvizity) || []).map((q) => [q, sila])];
+    // rekvizity: jen když mají důvod; sDoplnkem se řídí výbavou odstaveného prostředku
+    const stoji = this.odstavene.find((o) => o.od === s.a), vybava = stoji ? stoji.doplnky : p.doplnky || [], sedi = (q) => !q.sDoplnkem || vybava.includes(q.sDoplnkem);
+    const chci = [...(p.rekvizity || []).map((q) => [q, sedi(q) && (!q.hodiny || vHodinach(hodina, q.hodiny)) && (!q.vecer || vecer) ? q.nabeh ? Math.max(0.02, Math.min(1, (x - s.a) / 60, (s.b - x) / 60)) : 1 : 0]), ...((R && R.rekvizity) || []).map((q) => [q, sila])];
     for (const e of S.rekvizity.values()) ukaz(e, 0);
     for (const [q, o] of chci) {
       if (!o) continue; let e = S.rekvizity.get(q); if (!e) S.rekvizity.set(q, e = kresba(S.el, this.k, q.kresba, q.barvy));
