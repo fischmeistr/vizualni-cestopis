@@ -1,0 +1,468 @@
+{
+ "format": "cestopis",
+ "verze": 2,
+ "cesta": {
+  "nazev": "Přes čtyři hranice do Bihaće",
+  "perex": "Dva dny v Patrolu. Tři hranice projedeš bez zastavení, na čtvrté se čeká.",
+  "poznamka": "smyšlená ukázka",
+  "casovePasmo": "Europe/Prague"
+ },
+ "lide": [
+  {
+   "id": "ridic",
+   "postava": "dospely",
+   "doplnky": [
+    "cepice"
+   ],
+   "barvy": {
+    "triko": "#6b4a35",
+    "cepice": "#14302a"
+   }
+  },
+  {
+   "id": "spolujezdec",
+   "postava": "dospely",
+   "uces": "dlouhe",
+   "barvy": {
+    "triko": "#d99a2b",
+    "vlasy": "#7a4327"
+   }
+  }
+ ],
+ "prostredky": [
+  {
+   "id": "patrol",
+   "druh": "patrol",
+   "doplnky": [
+    "box",
+    "markyza",
+    "snorchl"
+   ]
+  },
+  {
+   "id": "esky",
+   "druh": "eska",
+   "nazev": "Na Eskách",
+   "doplnky": [
+    "brasny",
+    "bidon"
+   ]
+  }
+ ],
+ "useky": [
+  {
+   "doprava": "patrol",
+   "od": "2026-08-14T08:00:00+02:00",
+   "do": "2026-08-14T14:30:00+02:00",
+   "odkud": "Mikulov",
+   "kam": "Maribor",
+   "presnost": "odhad"
+  },
+  {
+   "doprava": "kemp-u-auta",
+   "od": "2026-08-14T14:30:00+02:00",
+   "do": "2026-08-15T08:30:00+02:00",
+   "odkud": "Maribor",
+   "kam": "Maribor",
+   "presnost": "odhad"
+  },
+  {
+   "doprava": "patrol",
+   "od": "2026-08-15T08:30:00+02:00",
+   "do": "2026-08-15T15:40:00+02:00",
+   "odkud": "Maribor",
+   "kam": "Bihać",
+   "presnost": "odhad"
+  }
+ ],
+ "trasa": [
+  {
+   "cas": "2026-08-14T08:00:00+02:00",
+   "km": 0,
+   "vyska": 240
+  },
+  {
+   "cas": "2026-08-14T08:10:00+02:00",
+   "km": 4.5,
+   "vyska": 215
+  },
+  {
+   "cas": "2026-08-14T08:30:00+02:00",
+   "km": 18,
+   "vyska": 205
+  },
+  {
+   "cas": "2026-08-14T09:40:00+02:00",
+   "km": 82,
+   "vyska": 170
+  },
+  {
+   "cas": "2026-08-14T10:40:00+02:00",
+   "km": 150,
+   "vyska": 480
+  },
+  {
+   "cas": "2026-08-14T11:20:00+02:00",
+   "km": 200,
+   "vyska": 980
+  },
+  {
+   "cas": "2026-08-14T12:40:00+02:00",
+   "km": 290,
+   "vyska": 350
+  },
+  {
+   "cas": "2026-08-14T13:50:00+02:00",
+   "km": 345,
+   "vyska": 260
+  },
+  {
+   "cas": "2026-08-14T14:30:00+02:00",
+   "km": 366,
+   "vyska": 275
+  },
+  {
+   "cas": "2026-08-15T08:30:00+02:00",
+   "km": 366,
+   "vyska": 275
+  },
+  {
+   "cas": "2026-08-15T09:40:00+02:00",
+   "km": 411,
+   "vyska": 250
+  },
+  {
+   "cas": "2026-08-15T10:20:00+02:00",
+   "km": 430,
+   "vyska": 200
+  },
+  {
+   "cas": "2026-08-15T11:20:00+02:00",
+   "km": 478,
+   "vyska": 120
+  },
+  {
+   "cas": "2026-08-15T12:20:00+02:00",
+   "km": 543,
+   "vyska": 112
+  },
+  {
+   "cas": "2026-08-15T13:20:00+02:00",
+   "km": 599,
+   "vyska": 240
+  },
+  {
+   "cas": "2026-08-15T14:20:00+02:00",
+   "km": 640,
+   "vyska": 330
+  },
+  {
+   "cas": "2026-08-15T15:10:00+02:00",
+   "km": 640,
+   "vyska": 330
+  },
+  {
+   "cas": "2026-08-15T15:40:00+02:00",
+   "km": 657,
+   "vyska": 220
+  }
+ ],
+ "okoli": [
+  {
+   "odKm": 0,
+   "doKm": 2,
+   "typ": "vesnice"
+  },
+  {
+   "odKm": 2,
+   "doKm": 68,
+   "typ": "pole"
+  },
+  {
+   "odKm": 68,
+   "doKm": 97,
+   "typ": "mesto"
+  },
+  {
+   "odKm": 97,
+   "doKm": 140,
+   "typ": "pole"
+  },
+  {
+   "odKm": 140,
+   "doKm": 240,
+   "typ": "les"
+  },
+  {
+   "odKm": 240,
+   "doKm": 284,
+   "typ": "louka"
+  },
+  {
+   "odKm": 284,
+   "doKm": 298,
+   "typ": "mesto"
+  },
+  {
+   "odKm": 298,
+   "doKm": 340,
+   "typ": "pole"
+  },
+  {
+   "odKm": 340,
+   "doKm": 361,
+   "typ": "les"
+  },
+  {
+   "odKm": 361,
+   "doKm": 372,
+   "typ": "mesto"
+  },
+  {
+   "odKm": 372,
+   "doKm": 400,
+   "typ": "pole"
+  },
+  {
+   "odKm": 400,
+   "doKm": 425,
+   "typ": "les"
+  },
+  {
+   "odKm": 425,
+   "doKm": 432,
+   "typ": "vesnice"
+  },
+  {
+   "odKm": 432,
+   "doKm": 468,
+   "typ": "louka"
+  },
+  {
+   "odKm": 468,
+   "doKm": 488,
+   "typ": "mesto"
+  },
+  {
+   "odKm": 488,
+   "doKm": 540,
+   "typ": "pole"
+  },
+  {
+   "odKm": 540,
+   "doKm": 547,
+   "typ": "mesto"
+  },
+  {
+   "odKm": 547,
+   "doKm": 590,
+   "typ": "les"
+  },
+  {
+   "odKm": 590,
+   "doKm": 602,
+   "typ": "skaly"
+  },
+  {
+   "odKm": 602,
+   "doKm": 650,
+   "typ": "les"
+  },
+  {
+   "odKm": 650,
+   "doKm": 657,
+   "typ": "mesto"
+  }
+ ],
+ "obce": [
+  {
+   "odKm": 0,
+   "doKm": 2,
+   "nazev": "Mikulov",
+   "typ": "mesto",
+   "stat": "CZE"
+  },
+  {
+   "odKm": 5.5,
+   "doKm": 6.7,
+   "nazev": "Drasenhofen",
+   "typ": "vesnice",
+   "stat": "AUT"
+  },
+  {
+   "odKm": 17,
+   "doKm": 19.5,
+   "nazev": "Poysdorf",
+   "typ": "mesto",
+   "stat": "AUT"
+  },
+  {
+   "odKm": 29,
+   "doKm": 30.2,
+   "nazev": "Wilfersdorf",
+   "typ": "vesnice",
+   "stat": "AUT"
+  },
+  {
+   "odKm": 53,
+   "doKm": 55.5,
+   "nazev": "Wolkersdorf im Weinviertel",
+   "typ": "mesto",
+   "stat": "AUT"
+  },
+  {
+   "odKm": 70,
+   "doKm": 95,
+   "nazev": "Wien",
+   "typ": "mesto",
+   "stat": "AUT"
+  },
+  {
+   "odKm": 285,
+   "doKm": 297,
+   "nazev": "Graz",
+   "typ": "mesto",
+   "stat": "AUT"
+  },
+  {
+   "odKm": 346,
+   "doKm": 347.3,
+   "nazev": "Šentilj v Slovenskih goricah",
+   "typ": "vesnice",
+   "stat": "SVN"
+  },
+  {
+   "odKm": 362,
+   "doKm": 371,
+   "nazev": "Maribor",
+   "typ": "mesto",
+   "stat": "SVN"
+  },
+  {
+   "odKm": 387,
+   "doKm": 390,
+   "nazev": "Ptuj",
+   "typ": "mesto",
+   "stat": "SVN"
+  },
+  {
+   "odKm": 428,
+   "doKm": 431,
+   "nazev": "Krapina",
+   "typ": "mesto",
+   "stat": "HRV"
+  },
+  {
+   "odKm": 470,
+   "doKm": 487,
+   "nazev": "Zagreb",
+   "typ": "mesto",
+   "stat": "HRV"
+  },
+  {
+   "odKm": 540,
+   "doKm": 546,
+   "nazev": "Karlovac",
+   "typ": "mesto",
+   "stat": "HRV"
+  },
+  {
+   "odKm": 598,
+   "doKm": 600,
+   "nazev": "Slunj",
+   "typ": "mesto",
+   "stat": "HRV"
+  },
+  {
+   "odKm": 612,
+   "doKm": 613,
+   "nazev": "Rakovica",
+   "typ": "vesnice",
+   "stat": "HRV"
+  },
+  {
+   "odKm": 641,
+   "doKm": 642.5,
+   "nazev": "Izačić",
+   "typ": "vesnice",
+   "stat": "BIH"
+  },
+  {
+   "odKm": 653,
+   "doKm": 657,
+   "nazev": "Bihać",
+   "typ": "mesto",
+   "stat": "BIH"
+  }
+ ],
+ "hranice": [
+  {
+   "km": 4.5,
+   "z": "CZE",
+   "do": "AUT",
+   "kontrola": false
+  },
+  {
+   "km": 345,
+   "z": "AUT",
+   "do": "SVN",
+   "kontrola": false
+  },
+  {
+   "km": 411,
+   "z": "SVN",
+   "do": "HRV",
+   "kontrola": false
+  },
+  {
+   "km": 640,
+   "z": "HRV",
+   "do": "BIH",
+   "kontrola": true
+  }
+ ],
+ "dny": [
+  {
+   "den": "2026-08-14",
+   "nazev": "Přes Alpy"
+  },
+  {
+   "den": "2026-08-15",
+   "nazev": "Ven ze Schengenu"
+  }
+ ],
+ "slunce": [
+  {
+   "den": "2026-08-14",
+   "vychod": "2026-08-14T05:55:00+02:00",
+   "zapad": "2026-08-14T20:15:00+02:00"
+  },
+  {
+   "den": "2026-08-15",
+   "vychod": "2026-08-15T05:55:00+02:00",
+   "zapad": "2026-08-15T20:15:00+02:00"
+  }
+ ],
+ "pocasi": [],
+ "obsah": [
+  {
+   "cas": "2026-08-14T08:10:00+02:00",
+   "typ": "text",
+   "nadpis": "První hranice",
+   "text": "Po celnici zbyla jen prázdná budova. Modrá cedule s hvězdami a jede se dál."
+  },
+  {
+   "cas": "2026-08-14T13:50:00+02:00",
+   "typ": "text",
+   "nadpis": "Do Slovinska",
+   "text": "Kontrola nikde, jen jiná barva cedulí u vesnic."
+  },
+  {
+   "cas": "2026-08-15T14:25:00+02:00",
+   "typ": "text",
+   "nadpis": "Tady se čeká",
+   "text": "Bosna není v Schengenu. Pasy, techničák a padesát minut ve frontě."
+  }
+ ],
+ "udalosti": []
+}

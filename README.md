@@ -9,6 +9,7 @@ Skutečná cesta: [Žďárské vrchy, září 2026](https://fischmeistr.github.i
 Smyšlené ukázky:
 [autem a na kolech](https://fischmeistr.github.io/vizualni-cestopis/#ukazka-autem),
 [vlakem, autobusem a pěšky](https://fischmeistr.github.io/vizualni-cestopis/#ukazka),
-[Patrolem a na Eskách](https://fischmeistr.github.io/vizualni-cestopis/#ukazka-patrol).
+[Patrolem a na Eskách](https://fischmeistr.github.io/vizualni-cestopis/#ukazka-patrol),
+[přes čtyři hranice](https://fischmeistr.github.io/vizualni-cestopis/#ukazka-hranice).
 
 Písmo Barlow je pod licencí SIL OFL, viz `pismo/LICENSE`.

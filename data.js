@@ -1,3 +1,5 @@
+import { pulka } from './znaceni.js';
+
 export const r1 = (n) => Math.round(n * 10) / 10, px = (n) => r1(n) + 'px';
 export const DILEK = 1200;
 const mins = (s) => Date.parse(s) / 60000;
@@ -9,13 +11,24 @@ const tri = (x, y, w, h) => 'M' + r1(x - w / 2) + ' ' + r1(y) + 'L' + r1(x) + ' 
 const box = (x, y, w, h) => 'M' + r1(x) + ' ' + r1(y) + 'h' + r1(w) + 'v' + r1(h) + 'h' + r1(-w) + 'z';
 
 // Převede datový soubor cesty na křivky, osy a karty. `info(doprava)` vrací vlastnosti prostředku z knihovny.
-export function build(d, info) {
+export function build(d, info, staty = {}) {
   const stays = (m) => info(m).pobyt;
   const T = d.trasa.map((p) => ({ t: mins(p.cas), km: p.km, e: p.vyska }));
   // chybějící výšky se doplní mezi sousedními známými body
   const K = T.filter((p) => p.e != null); T.forEach((p) => { if (p.e == null) p.e = K.length > 1 ? lin(K, p.t, 't', 'e') : K.length ? K[0].e : 300; });
   // dvě nezávislé osy: x = posun časové osy a obsahu, g = posun trasy a kilometrovníku; když kilometry stojí, stojí i g
   const evs = d.udalosti || [], obs = d.obsah || [], P = [], SEG = [], STOP = []; let X = 0, Gx = 0;
+  // značky obcí jen u silnice, hranice všude; kam se začátek nebo konec úseku trefí doprostřed obce, tam značka není
+  const ZN = [], stat = (k) => staty[k] || { nazev: k };
+  const znackyUseku = (u, k0, k1, w) => {
+    const v = (k) => k > k0 + 0.02 && k < k1 - 0.02, A = [];
+    for (const h of d.hranice || []) if (h.km >= k0 && h.km <= k1 && k1 > k0 && !ZN.some((z) => z.zdroj === h)) A.push({ km: h.km, druh: 'hranice', zdroj: h, nazev: stat(h.do).nazev, eu: stat(h.do).eu, kontrola: h.kontrola, zavora: info(u.doprava).draha === 'silnice', dulezite: 1e9 });
+    if (info(u.doprava).draha === 'silnice') for (const o of d.obce || []) for (const [druh, k] of [['obec', o.odKm], ['konec', o.doKm]]) if (v(k)) A.push({ km: k, druh, zdroj: o, nazev: o.nazev, stat: o.stat, dulezite: (o.typ === 'mesto' ? 1e6 : 0) + o.doKm - o.odKm });
+    A.sort((a, b) => a.km - b.km);
+    // úsek se kvůli značkám smí prodloužit nejvýš na dvojnásobek, potom ustoupí nejkratší vesnice
+    for (;;) { const misto = A.reduce((a, z) => a + 2 * pulka(z) + 8, 0); if (misto <= 2 * w) break; const z = A.reduce((a, b) => b.dulezite < a.dulezite ? b : a); if (z.dulezite >= 1e9) break; for (let i = A.length - 1; i >= 0; i--) if (A[i].zdroj === z.zdroj) A.splice(i, 1); }
+    ZN.push(...A); return A;
+  };
   for (const u of d.useky) {
     const t0 = mins(u.od), t1 = mins(u.do), at = (t) => ({ t, km: lin(T, t, 't', 'km'), e: lin(T, t, 't', 'e') });
     const pts = [at(t0), ...T.filter((p) => p.t > t0 && p.t < t1), at(t1)], k0 = pts[0].km, dk = pts[pts.length - 1].km - k0, dt = t1 - t0, wait = stays(u.doprava);
@@ -23,8 +36,17 @@ export function build(d, info) {
     const w = info(u.doprava).spi ? Math.min(1100, Math.max(700, 430 * n, 32 * Math.sqrt(dt))) : wait ? Math.min(600, Math.max(200, 430 * (n - 1), 60 * Math.sqrt(dt))) : Math.max(500, 430 * n, 140 * Math.sqrt(dt) + 90 * Math.sqrt(dk));
     const sx = X, sg = Gx, span = (d, k) => w * (dk ? (d / dt + k / dk) / 2 : d / dt);
     if (!P.length) P.push({ x: 0, g: 0, t: t0, km: k0, e: pts[0].e });
+    const Zu = wait ? [] : znackyUseku(u, k0, k0 + dk, w), roztah = [];
+    for (const z of Zu) { const i = pts.findIndex((p, j) => j && pts[j].km > pts[j - 1].km && z.km <= pts[j].km), p = pts[i - 1], q = pts[i], f = i > 0 ? (z.km - p.km) / (q.km - p.km) : 0; if (i > 0 && f > 0.001 && f < 0.999) pts.splice(i, 0, { t: p.t + (q.t - p.t) * f, km: z.km, e: p.e + (q.e - p.e) * f }); }
+    // mezi sousedními značkami musí být dost místa, tam se trasa roztáhne
+    const krok = (p, q) => q.km - p.km < 0.001 ? 0 : span(q.t - p.t, q.km - p.km);
+    for (let j = 0; j <= Zu.length; j++) {
+      const a = Zu[j - 1], b = Zu[j], ka = a ? a.km : k0, kb = b ? b.km : k0 + dk, chce = (a ? pulka(a) + 4 : 0) + (b ? pulka(b) + 4 : 0); let ma = 0, od = 0, po = -1;
+      for (let i = 1; i < pts.length; i++) if (pts[i - 1].km >= ka - 1e-3 && pts[i].km <= kb + 1e-3) { if (po < 0) od = i; po = i; ma += krok(pts[i - 1], pts[i]); }
+      if (ma > 0 && ma < chce) for (let i = od; i <= po; i++) roztah[i] = chce / ma;
+    }
     for (let i = 1; i < pts.length; i++) {
-      const p = pts[i - 1], q = pts[i], k = q.km - p.km, still = k < 0.001, h = still ? Math.max(wait ? 0 : 180, span(q.t - p.t, 0)) : span(q.t - p.t, k);
+      const p = pts[i - 1], q = pts[i], k = q.km - p.km, still = k < 0.001, h = still ? Math.max(wait ? 0 : 180, span(q.t - p.t, 0)) : span(q.t - p.t, k) * (roztah[i] || 1);
       if (still) { const z = STOP[STOP.length - 1]; if (z && z.b === X && z.m === u.doprava) { z.b = X + h; z.t1 = q.t; } else STOP.push({ a: X, b: X + h, t0: p.t, t1: q.t, m: u.doprava, wait }); }
       X += h; if (!still) Gx += h; P.push({ x: X, g: Gx, t: q.t, km: q.km, e: q.e });
     }
@@ -47,9 +69,13 @@ export function build(d, info) {
   const line = (a, b, dy) => dilky(a, b, (x, k) => usek(x, k < b ? k + 0.5 : k, dy));
   let seed = 7; const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const o = { L, SEG, P, py, xT, trees: '', trees2: '', trunks: '', bld: '', bld2: '', roofs: '', win: '', round: '', rocks: '', rocks2: '', water: '', waves: '', piers: '', bPole: '', bLouka: '', bLes: '', bMesto: '', bSkaly: '', rail: '', road: '', trail: '' };
-  const Z = (d.okoli || []).map((z) => ({ a: z.odKm <= 0 ? -1400 : xK(z.odKm), b: z.doKm >= P[P.length - 1].km ? LG + 1500 : xK(z.doKm), z: z.typ, n: z.nazev }));
+  // mezi značkami obce stojí domy, i když je krajina v datech hrubší
+  let okoli = d.okoli || []; for (const q of d.obce || []) if (ZN.some((z) => z.zdroj === q)) okoli = [...okoli.flatMap((z) => z.nazev || z.doKm <= q.odKm || z.odKm >= q.doKm ? [z] : [{ ...z, doKm: Math.min(z.doKm, q.odKm) }, { ...z, odKm: Math.max(z.odKm, q.doKm) }].filter((k) => k.doKm > k.odKm)), { odKm: q.odKm, doKm: q.doKm, typ: q.typ || 'vesnice' }];
+  const Z = okoli.sort((a, b) => a.odKm - b.odKm).map((z) => ({ a: z.odKm <= 0 ? -1400 : xK(z.odKm), b: z.doKm >= P[P.length - 1].km ? LG + 1500 : xK(z.doKm), z: z.typ, n: z.nazev }));
   if (!Z.length) Z.push({ a: -1400, b: LG + 1500, z: 'louka' });
   o.places = (d.mista || []).map((m) => ({ x: px(xK(m.km)), t: m.nazev + (m.vyska ? ', ' + String(m.vyska).replace(/\B(?=(\d{3})+$)/g, '\u00a0') + ' m' : '') }));
+  o.znaceni = ZN.map((z) => ({ ...z, g: xK(z.km) }));
+  for (const z of o.znaceni) if (z.druh === 'hranice') o.places.push({ x: px(z.g), t: stat(z.zdroj.z).nazev + ' | ' + z.nazev, hranice: true });
   for (const { a, b, z, n } of Z) {
     if (n) o.places.push({ x: px((a + b) / 2), t: n });
     const band = { mesto: 'bMesto', vesnice: 'bLouka', pole: 'bPole', louka: 'bLouka', les: 'bLes', skaly: 'bSkaly' }[z];

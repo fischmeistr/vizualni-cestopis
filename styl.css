@@ -37,6 +37,7 @@ svg{display:block}
 .cas{bottom:52px;padding:10px 0 0 7px;border-left:2px solid #14302a}
 .km{bottom:10px;padding:9px 0 0 7px;border-left:2px solid #fff;color:#fff}
 .misto{bottom:100px;transform:translateX(-50%);font-size:16px;line-height:20px;font-weight:600;color:#fff}
+.misto.hranice{bottom:120px;padding:0 8px;border-radius:4px;background:#ffd23f;color:#14302a;font-size:15px}
 .pruh{bottom:41px;height:8px}
 .znacka{margin-left:-18px;width:36px;height:36px;border-radius:18px;background:#ffd23f;border:3px solid #fff;display:flex;align-items:center;justify-content:center}
 .stojime{position:absolute;right:calc(50% + 56px);bottom:0;height:41px;padding:11px 12px 0;background:#ffe08a;white-space:nowrap;font:600 16px/20px Barlow,sans-serif}

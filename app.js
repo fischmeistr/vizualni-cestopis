@@ -1,5 +1,6 @@
 // Okno cestopisu: osy, karty, ovládání. Lidi a prostředky kreslí scena.js, data cesty zpracuje data.js.
 import { build, lin, r1, DILEK } from './data.js';
+import { znacka } from './znaceni.js';
 import { Scena, popisDopravy } from './scena.js';
 
 const SKY = [[-0.08, [28, 42, 74]], [0, [246, 190, 150]], [0.06, [255, 217, 170]], [0.18, [200, 231, 238]], [0.4, [146, 210, 238]], [0.62, [178, 222, 232]], [0.74, [250, 224, 160]], [0.95, [246, 178, 130]], [1.08, [28, 42, 74]]];
@@ -44,7 +45,7 @@ async function start() {
   // ?kilometry=druhy přepne kilometrovník jen pro prohlížení
   if (hledej.get('kilometry')) d.cesta.kilometrovnik = { hlavni: ['pesky'], ...d.cesta.kilometrovnik, zpusob: hledej.get('kilometry') };
   if (d.format !== 'cestopis' || d.verze !== 2) throw new Error('neznámá verze souboru');
-  info = popisDopravy(knihovna, d); S = build(d, info);
+  info = popisDopravy(knihovna, d); S = build(d, info, knihovna.staty); S.knihovna = knihovna;
   S.cards.forEach((c) => { if (c.src) c.src = slozka + c.src; if (c.video) c.video = slozka + c.video; });
   document.title = S.title; postav(); scena = new Scena(E.scena, knihovna, d, S);
   new ResizeObserver(rozmer).observe(okno); rozmer();
@@ -66,12 +67,12 @@ function postav() {
     const dily = new Map(); for (const kus of S[k].split('M')) if (kus) { const n = Math.floor(parseFloat(kus) / DILEK); dily.set(n, (dily.get(n) || '') + 'M' + kus); }
     for (const [n, d] of dily) e.append(E.trasa.pridej(cesta(d), n * DILEK)); return e;
   });
-  E.scena = { kulisy: svg('g'), hraci: svg('g'), popredi: svg('g') }; E.svet = svg('g', {}, ...krajina, E.scena.kulisy, E.scena.hraci, E.scena.popredi);
+  E.scena = { kulisy: svg('g'), hraci: svg('g'), popredi: svg('g') }; E.svet = svg('g', {}, ...krajina, svg('g', {}, ...S.znaceni.map((z) => { const e = znacka(z, S.knihovna); e.setAttribute('transform', 'translate(' + r1(z.g) + ' ' + r1(S.py(z.g)) + ')'); return E.trasa.pridej(e, z.g); })), E.scena.kulisy, E.scena.hraci, E.scena.popredi);
   E.udH = html('b'); E.udT = html('span'); E.udalost = html('div', 'udalost', E.udH, E.udT); E.udalost.setAttribute('role', 'status');
   const mista = (seznam, trida, kam) => seznam.map((k) => kam.pridej(styl(html('div', trida, k.t || ''), { left: k.x, width: k.w || '' }), parseFloat(k.x), parseFloat(k.x) + (parseFloat(k.w) || 0)));
   E.casy = html('div', 'pas', ...mista(S.stops, 'stani', E.cas), ...mista(S.times, 'cas', E.cas));
   E.znacky = html('div', 'pas', ...S.evs.map((e) => E.trasa.pridej(styl(html('div', 'znacka', ikona(e.i, 22, { fill: '#14302a', 'fill-rule': 'evenodd' })), { left: e.x, bottom: e.y }), e.g)));
-  E.kmy = html('div', 'pas', ...mista(S.places, 'misto', E.trasa), ...mista(S.bars, 'pruh', E.trasa).map((e, i) => styl(e, { background: S.bars[i].c })), ...mista(S.kms, 'km', E.trasa), ...mista(S.vedlejsi, 'vedlejsi', E.trasa));
+  E.kmy = html('div', 'pas', ...mista(S.places, 'misto', E.trasa).map((e, i) => { if (S.places[i].hranice) e.classList.add('hranice'); return e; }), ...mista(S.bars, 'pruh', E.trasa).map((e, i) => styl(e, { background: S.bars[i].c })), ...mista(S.kms, 'km', E.trasa), ...mista(S.vedlejsi, 'vedlejsi', E.trasa));
   E.stojime = html('div', 'stojime'); E.hodiny = html('div'); E.tachN = html('span'); E.tachT = html('small'); E.tachometr = html('div', '', E.tachT, E.tachN);
   E.karty = html('div', 'karty', ...S.cards.map(karta)); E.ram = html('div', 'ram'); E.ram.setAttribute('aria-hidden', 'true');
   E.wxI = svg('path'); E.wx = html('span'); E.wxW = html('span');
