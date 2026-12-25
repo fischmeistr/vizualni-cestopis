@@ -159,9 +159,8 @@ export function build(d, info, staty = {}) {
     const x = xT(mins(c.cas)), full = c.typ === 'foto' || c.typ === 'video';
     return { x, plain: c.typ === 'text', full, split: c.typ === 'foto-text', vid: c.typ === 'video', video: c.typ === 'video' ? c.soubor : null, src: c.nahled || c.soubor, alt: c.popis || '', h: c.nadpis, t: c.text || '', sum: '', bg: full ? '#14302a' : '#ffffff', fg: full ? '#ffffff' : '#14302a' };
   }));
-  o.days.slice(1).forEach((q) => o.cards.push({ x: q.x, plain: true, bg: '#14302a', fg: '#ffffff', h: q.name || q.lab, t: q.name ? q.lab + ', ' + q.date : q.date, sum: '' }));
+  o.days.slice(1).forEach((q) => o.cards.push({ x: q.x, plain: true, bg: '#14302a', fg: '#ffffff', h: q.name || q.lab, t: q.name ? q.lab + ', ' + q.date : q.date, sum: '', den: true }));
   o.cards.sort((p, q) => p.x - q.x);
-  o.nav = SEG.filter((s) => !s.wait).map((s) => { const c = o.cards.find((q, i) => i && q.x >= s.a && q.x < s.b); return { a: s.a, d: o.dayOf(s.t0), n: info(s.m).nazev, to: c ? c.x : (s.a + s.b) / 2 }; });
   // počasí: teplota, oblačnost a vítr plynule mezi hodinami; srážky platí pro hodinu, která záznamu předchází
   const W = (d.pocasi || []).map((w) => ({ t: mins(w.cas), c: w.teplota, cl: w.oblacnost, r: w.srazky, s: w.snih || 0, v: w.vitr || 0, k: w.kod }));
   o.wx = (t) => { if (!W.length) return null; const n = W.find((w) => w.t >= t) || W[W.length - 1], f = (k) => W.length > 1 ? lin(W, t, 't', k) : W[0][k]; return { c: f('c'), cl: f('cl'), v: f('v'), r: n.r, s: n.s, k: n.k }; };

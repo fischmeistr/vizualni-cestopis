@@ -80,15 +80,29 @@ function postav() {
   E.titul = html('h1', '', S.title + ' ', html('span', '', S.note));
   E.predchozi = tlacitko('', 'Předchozí den', () => { const n = denTed(); dojed(S.days[x > S.days[n].x + 60 ? n : Math.max(0, n - 1)].x); }, ikona('M11 3L5 9l6 6', 18, cara));
   E.dalsi = tlacitko('', 'Další den', () => { const n = denTed(); if (n < S.days.length - 1) dojed(S.days[n + 1].x); }, ikona('M7 3l6 6-6 6', 18, cara));
-  E.denT = html('b'); E.denW = html('small'); E.den = html('span', '', E.denT, E.denW); E.dny = html('div', 'dny', E.predchozi, E.den, E.dalsi); E.useky = html('div', 'useky');
-  E.nav = S.nav.map((q) => { const b = tlacitko('', q.n, () => dojed(q.to), q.n); E.useky.append(b); return b; });
+  E.denT = html('b'); E.denW = html('small'); E.den = tlacitko('den', '', () => prepniObsah(!obsahOtevren), html('span', '', E.denT, E.denW), ikona('M4 7l5 5 5-5', 18, cara)); E.den.setAttribute('aria-label', 'Obsah cesty'); E.den.setAttribute('aria-controls', 'obsah'); E.dny = html('div', 'dny', E.predchozi, E.den, E.dalsi); E.obsah = obsah(); obsahOtevren = false;
   E.hratI = svg('path', { fill: '#ffffff' }); E.hrat = tlacitko('hrat', '', prehraj, svg('svg', { width: 18, height: 18, viewBox: '0 0 18 18', 'aria-hidden': 'true' }, E.hratI));
-  const nav = html('nav', '', E.dny, E.useky, E.hrat); nav.setAttribute('aria-label', 'Úseky cesty'); E.navEl = nav;
-  plocha.append(obloha, html('div', 'dest', E.dest, E.mlha), svg('svg', { class: 'platno svet', role: 'img', 'aria-label': 'Výškový profil trasy s okolní krajinou' }, E.svet), E.udalost, html('div', 'osaCas'), html('div', 'osaKm'), E.casy, E.kmy, E.znacky, E.stojime, html('div', 'sipka'), html('div', 'budik', E.hodiny, E.tachometr), E.karty, E.ram, E.pocasi, html('header', '', ...(vNahledu ? [] : [zpet()]), E.titul, nav));
+  const nav = html('nav', '', E.dny, E.hrat); nav.setAttribute('aria-label', 'Pohyb po cestě');
+  plocha.append(obloha, html('div', 'dest', E.dest, E.mlha), svg('svg', { class: 'platno svet', role: 'img', 'aria-label': 'Výškový profil trasy s okolní krajinou' }, E.svet), E.udalost, html('div', 'osaCas'), html('div', 'osaKm'), E.casy, E.kmy, E.znacky, E.stojime, html('div', 'sipka'), html('div', 'budik', E.hodiny, E.tachometr), E.karty, E.ram, E.pocasi, html('header', '', ...(vNahledu ? [] : [zpet()]), E.titul, nav, E.obsah));
 }
 
 const vNahledu = window.parent !== window;
 function zpet() { const a = html('a', 'zpet', ikona('M3 4h12M3 9h12M3 14h12', 18, cara)); a.href = './'; a.setAttribute('aria-label', 'Všechny cesty'); a.title = 'Všechny cesty'; return a; }
+
+// obsah cesty pod přepínačem dnů: dny a v nich karty s časem, kliknutí tam dojede
+let obsahOtevren = false;
+function obsah() {
+  const jdi = (cil) => () => { prepniObsah(false); dojed(cil); }, o = html('div', 'obsah'), T = (x) => lin(S.P, x, 'x', 't'); o.id = 'obsah'; o.hidden = true; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Obsah cesty');
+  S.days.forEach((d, n) => {
+    o.append(tlacitko('obsahDen', '', jdi(d.x), html('b', '', d.name || (S.days.length > 1 ? d.lab : d.date)), html('small', '', d.name ? (S.days.length > 1 ? d.lab + ', ' : '') + d.date : S.days.length > 1 ? d.date : '')));
+    S.cards.forEach((c) => { if (c.big || c.den || S.dayOf(T(c.x)) !== n) return; c.radek = tlacitko('obsahKarta', '', jdi(c.x), html('span', '', S.hm(T(c.x))), html('span', '', c.h || c.t || c.alt)); o.append(c.radek); });
+  });
+  for (const e of ['wheel', 'pointerdown']) o.addEventListener(e, (u) => u.stopPropagation()); return o;
+}
+function prepniObsah(otevrit) {
+  if (otevrit === obsahOtevren) return; obsahOtevren = otevrit; if (otevrit) stuj(); else if (E.obsah.contains(document.activeElement)) E.den.focus({ preventScroll: true });
+  E.obsah.hidden = !otevrit; kresli(); if (otevrit) { const t = E.obsah.querySelector('.ted'); E.obsah.scrollTop = t ? t.offsetTop - E.obsah.clientHeight / 2 : 0; }
+}
 
 function karta(c) {
   const h = html('h2', '', c.h), p = html('p', '', c.t); let telo;
@@ -148,8 +162,10 @@ function ovladani() {
     let minule = performance.now(); const f = (t) => { const d = Math.max(0, Math.min(50, t - minule)); minule = t; posun(x + v * d); v *= Math.exp(-d / 320); if (Math.abs(v) > 0.03 && x > 0 && x < S.L) snimek = requestAnimationFrame(f); }; snimek = requestAnimationFrame(f);
   });
   okno.addEventListener('pointercancel', () => { tah = null; });
+  okno.addEventListener('pointerdown', (e) => { if (obsahOtevren && !e.target.closest('.obsah, .den')) prepniObsah(false); }, true);
   addEventListener('keydown', (e) => {
-    if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest('video')) return;
+    if (obsahOtevren && e.key === 'Escape') return prepniObsah(false);
+    if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest('video, .obsah')) return;
     const krok = { ArrowRight: 80, ArrowLeft: -80, PageDown: 600, PageUp: -600 }[e.key];
     if (krok) { e.preventDefault(); stuj(); posun(x + krok); } else if (e.key === 'Home') dojed(0); else if (e.key === 'End') dojed(S.L); else if (e.key === ' ' && !e.target.closest('button, a')) { e.preventDefault(); prehraj(); }
   });
@@ -199,9 +215,8 @@ function kresli() {
   }
   styl(E.titul, { display: W >= 1180 || nizke ? '' : 'none', color: tma || p > 0.99 ? '#ffffff' : '#14302a' });
   const n = S.dayOf(t), D = S.days[n]; napis(E.denT, S.days.length > 1 ? D.lab + ' · ' + D.date : D.date); E.predchozi.style.opacity = n > 0 ? 1 : 0.35; E.dalsi.style.opacity = n < S.days.length - 1 ? 1 : 0.35;
-  E.dny.style.display = S.days.length > 1 || uzke ? '' : 'none'; E.predchozi.style.display = E.dalsi.style.display = S.days.length > 1 ? '' : 'none';
-  E.navEl.style.maxWidth = uzke ? '100%' : W >= 1180 ? 'calc(100% - 690px)' : 'calc(100% - 330px)'; E.useky.style.display = nizke || (uzke && S.days.length > 1) ? 'none' : '';
-  let ted = 0; S.nav.forEach((k, j) => { if (x >= k.a) ted = j; }); E.nav.forEach((b, j) => { b.style.display = S.nav[j].d === n ? '' : 'none'; b.classList.toggle('ted', j === ted); });
+  E.predchozi.style.display = E.dalsi.style.display = S.days.length > 1 ? '' : 'none'; E.dny.classList.toggle('jeden', S.days.length < 2);
+  E.den.setAttribute('aria-expanded', obsahOtevren); if (obsahOtevren) { E.obsah.style.maxHeight = px(H - 64 - (uzke || nizke ? 100 : 110)); C.forEach((c, j) => c.radek && c.radek.classList.toggle('ted', j === Math.round(f))); }
   E.hrat.setAttribute('aria-label', hraje ? 'Pozastavit' : 'Přehrát cestu'); E.hratI.setAttribute('d', hraje ? 'M3 2h4v14H3zM11 2h4v14h-4z' : 'M4 1l13 8-13 8z');
 }
 
