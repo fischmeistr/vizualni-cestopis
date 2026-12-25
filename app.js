@@ -10,7 +10,7 @@ const HVEZDY = 'M-560 -400h.1M-430 -250h.1M-660 -180h.1M-380 -120h.1M-520 -60h.1
 // vrstvy krajiny odspodu nahoru: [klíč z data.js, výplň] nebo [klíč, null, obrys, šířka, čárkování]
 const POZADI = [['trees2', '#4f9a70'], ['bld2', '#e3a878'], ['bld', '#f8e8d2'], ['roofs', '#b9513a'], ['win', '#5b6f73'], ['trunks', null, '#6b4a35', 4], ['trees', '#2c7a57'], ['round', '#6fae5c'], ['rocks', '#8b9a9b'], ['rocks2', '#6d7d80'], ['ground', '#1d4a3d'],
   ['bPole', null, '#d9b64a', 16], ['bLouka', null, '#7fb457', 16], ['bLes', null, '#2c7a57', 16], ['bMesto', null, '#9b8f86', 16], ['bSkaly', null, '#8b9a9b', 16], ['water', '#3b9cc9'], ['waves', null, '#c5e8f5', 2], ['piers', '#d8cfc3'],
-  ['rail', null, '#2a3338', 5], ['rail', null, '#e9e4da', 2, '3 9'], ['road', null, '#3d474b', 8], ['road', null, '#ffffff', 1.5, '14 12'], ['trail', null, '#ffffff', 7], ['trail', null, '#d3302a', 3, '12 7']];
+  ['rail', null, '#2a3338', 5], ['rail', null, '#e9e4da', 2, '3 9'], ['road', null, '#3d474b', 8], ['road', null, '#ffffff', 1.5, '14 12'], ['dirt', null, '#8a6642', 9], ['dirt', null, '#dcc49b', 3, '3 11'], ['trail', null, '#ffffff', 7], ['trail', null, '#d3302a', 3, '12 7']];
 const NS = 'http://www.w3.org/2000/svg';
 const svg = (t, a = {}, ...deti) => { const e = document.createElementNS(NS, t); for (const k in a) if (a[k] != null) e.setAttribute(k, a[k]); e.append(...deti); return e; };
 const html = (t, trida, ...deti) => { const e = document.createElement(t); if (trida) e.className = trida; e.append(...deti); return e; };
@@ -174,7 +174,7 @@ function kresli() {
   // událost: bublina se ukáže o něco dřív, scéna se do ní plynule přelije
   const trva = (e) => e.b > e.a, ev = S.evs.find((e) => x > e.a - (trva(e) ? 20 : 110) && x < e.b + (trva(e) ? 60 : 110));
   const rampa = ev ? (trva(ev) ? Math.min((x - ev.a + 6) / 45, (ev.b - x) / 45) : (70 - Math.abs(x - ev.a)) / 35) : 0, sila = Math.min(1, Math.max(0, rampa));
-  scena.nakresli({ s, x, u: g, jede, udalost: ev, sila, hodina, vecer: p > 0.97 || p < -0.04 });
+  scena.nakresli({ s, x, u: g, jede, udalost: ev, sila, hodina, vecer: p > 0.97 || p < -0.04, prasi: jede && !mokro && S.nezpevneno(g), hrboly: jede && S.nezpevneno(g) });
   // na telefonu karta uhne nahoru, aby se pod ni bublina vešla
   const okraj = ev ? Math.min(1, Math.max(0, Math.min((x - ev.a + (trva(ev) ? 20 : 110)) / 40, (ev.b + (trva(ev) ? 60 : 110) - x) / 40))) : 0; if (uzke) ch = plna - BUBLINA * okraj;
   const vb = vyska - dolu;

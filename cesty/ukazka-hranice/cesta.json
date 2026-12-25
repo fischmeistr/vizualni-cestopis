@@ -274,6 +274,19 @@
    "typ": "mesto"
   }
  ],
+ "povrch": [
+  {
+   "odKm": 603,
+   "doKm": 611.5,
+   "typ": "nezpevneny"
+  },
+  {
+   "odKm": 643.5,
+   "doKm": 652,
+   "typ": "nezpevneny",
+   "odhad": true
+  }
+ ],
  "obce": [
   {
    "odKm": 0,
