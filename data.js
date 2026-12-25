@@ -1,0 +1,113 @@
+export const r1 = (n) => Math.round(n * 10) / 10, px = (n) => r1(n) + 'px';
+const mins = (s) => Date.parse(s) / 60000;
+const offs = (s) => { const m = /([+-])(\d\d):(\d\d)$/.exec(s); return m ? (m[1] === '-' ? -1 : 1) * (m[2] * 60 + +m[3]) : 0; };
+export const lin = (A, x, kx, ky) => { let i = 0; while (i < A.length - 2 && x > A[i + 1][kx]) i++; const a = A[i], b = A[i + 1], h = b[kx] - a[kx]; return h ? a[ky] + (b[ky] - a[ky]) * Math.min(1, Math.max(0, (x - a[kx]) / h)) : a[ky]; };
+const tri = (x, y, w, h) => 'M' + r1(x - w / 2) + ' ' + r1(y) + 'L' + r1(x) + ' ' + r1(y - h) + 'L' + r1(x + w / 2) + ' ' + r1(y) + 'z';
+const box = (x, y, w, h) => 'M' + r1(x) + ' ' + r1(y) + 'h' + r1(w) + 'v' + r1(h) + 'h' + r1(-w) + 'z';
+
+// Převede datový soubor cesty na křivky, osy a karty. `info(doprava)` vrací vlastnosti prostředku z knihovny.
+export function build(d, info) {
+  const stays = (m) => info(m).pobyt;
+  const T = d.trasa.map((p) => ({ t: mins(p.cas), km: p.km, e: p.vyska }));
+  // chybějící výšky se doplní mezi sousedními známými body
+  const K = T.filter((p) => p.e != null); T.forEach((p) => { if (p.e == null) p.e = K.length > 1 ? lin(K, p.t, 't', 'e') : K.length ? K[0].e : 300; });
+  // dvě nezávislé osy: x = posun časové osy a obsahu, g = posun trasy a kilometrovníku; když kilometry stojí, stojí i g
+  const evs = d.udalosti || [], obs = d.obsah || [], P = [], SEG = [], STOP = []; let X = 0, Gx = 0;
+  for (const u of d.useky) {
+    const t0 = mins(u.od), t1 = mins(u.do), at = (t) => ({ t, km: lin(T, t, 't', 'km'), e: lin(T, t, 't', 'e') });
+    const pts = [at(t0), ...T.filter((p) => p.t > t0 && p.t < t1), at(t1)], k0 = pts[0].km, dk = pts[pts.length - 1].km - k0, dt = t1 - t0, wait = stays(u.doprava);
+    const n = obs.filter((o) => mins(o.cas) >= t0 && mins(o.cas) < t1).length;
+    const w = u.doprava === 'nocleh' ? Math.min(1100, Math.max(700, 430 * n, 32 * Math.sqrt(dt))) : wait ? Math.min(600, Math.max(200, 430 * (n - 1), 60 * Math.sqrt(dt))) : Math.max(500, 430 * n, 140 * Math.sqrt(dt) + 90 * Math.sqrt(dk));
+    const sx = X, sg = Gx, span = (d, k) => w * (dk ? (d / dt + k / dk) / 2 : d / dt);
+    if (!P.length) P.push({ x: 0, g: 0, t: t0, km: k0, e: pts[0].e });
+    for (let i = 1; i < pts.length; i++) {
+      const p = pts[i - 1], q = pts[i], k = q.km - p.km, still = k < 0.001, h = still ? Math.max(wait ? 0 : 180, span(q.t - p.t, 0)) : span(q.t - p.t, k);
+      if (still) { const z = STOP[STOP.length - 1]; if (z && z.b === X && z.m === u.doprava) { z.b = X + h; z.t1 = q.t; } else STOP.push({ a: X, b: X + h, t0: p.t, t1: q.t, m: u.doprava, wait }); }
+      X += h; if (!still) Gx += h; P.push({ x: X, g: Gx, t: q.t, km: q.km, e: q.e });
+    }
+    SEG.push({ m: u.doprava, lide: u.lide, wait, est: u.presnost === 'odhad', a: sx, b: X, ga: sg, gb: Gx, k0, k1: k0 + dk, t0, t1 });
+  }
+  const G = P.filter((p, i) => !i || p.g > P[i - 1].g + 0.01); if (G.length < 2) G.push({ ...G[0], g: G[0].g + 1 });
+  const L = X, LG = Gx, D = G.map((p, i) => i < G.length - 1 ? (G[i + 1].e - p.e) / (G[i + 1].g - p.g) : 0);
+  const TAN = G.map((p, i) => { const a = D[i - 1], b = D[i]; return !i || i === G.length - 1 || a * b <= 0 ? 0 : 2 * a * b / (a + b); });
+  const es = P.map((p) => p.e), lo = Math.min(...es), sc = Math.min(0.3, 137 / Math.max(150, Math.max(...es) - lo));
+  const py = (x) => {
+    let i = 0; while (i < G.length - 2 && x > G[i + 1].g) i++;
+    const h = G[i + 1].g - G[i].g, u = Math.min(1, Math.max(0, (x - G[i].g) / h)), v = u * u, w = v * u;
+    return 187 - ((2 * w - 3 * v + 1) * G[i].e + (w - 2 * v + u) * h * TAN[i] + (3 * v - 2 * w) * G[i + 1].e + (w - v) * h * TAN[i + 1] - lo) * sc;
+  };
+  const xT = (t) => lin(P, t, 't', 'x');
+  const gT = (t) => lin(P, t, 't', 'g'), xK = (k) => lin(G, k, 'km', 'g');
+  const line = (a, b, dy) => { let s = ''; for (let x = a; x < b + 10; x += 10) { const q = Math.min(x, b); s += (s ? 'L' : 'M') + r1(q) + ' ' + r1(py(q) + (dy || 0)); } return s; };
+  let seed = 7; const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const o = { L, SEG, P, py, xT, trees: '', trees2: '', trunks: '', bld: '', bld2: '', roofs: '', win: '', round: '', rocks: '', rocks2: '', water: '', waves: '', piers: '', bPole: '', bLouka: '', bLes: '', bMesto: '', bSkaly: '', rail: '', road: '', trail: '' };
+  const Z = (d.okoli || []).map((z) => ({ a: z.odKm <= 0 ? -1400 : xK(z.odKm), b: z.doKm >= P[P.length - 1].km ? LG + 1500 : xK(z.doKm), z: z.typ, n: z.nazev }));
+  if (!Z.length) Z.push({ a: -1400, b: LG + 1500, z: 'louka' });
+  o.places = (d.mista || []).map((m) => ({ x: px(xK(m.km)), t: m.nazev + (m.vyska ? ', ' + String(m.vyska).replace(/\B(?=(\d{3})+$)/g, '\u00a0') + ' m' : '') }));
+  for (const { a, b, z, n } of Z) {
+    if (n) o.places.push({ x: px((a + b) / 2), t: n });
+    const band = { mesto: 'bMesto', vesnice: 'bLouka', pole: 'bPole', louka: 'bLouka', les: 'bLes', skaly: 'bSkaly' }[z];
+    if (band) o[band] += line(a, b, 7);
+    if (z === 'les') {
+      for (let x = a + 6; x < b - 6; x += 22 + R() * 14) o.trees2 += tri(x, py(x) + 6, 32, 52 + R() * 26);
+      for (let x = a + 14; x < b - 10; x += 26 + R() * 26) { const h = 34 + R() * 20, y = py(x) + 2; o.trunks += 'M' + r1(x) + ' ' + r1(y) + 'v-9'; o.trees += tri(x, y - 7, 30, h * 0.7) + tri(x, y - 7 - h * 0.36, 23, h * 0.66); }
+    }
+    if (z === 'mesto') for (let x = a + 8; x < b - 50;) {
+      const w = 34 + R() * 28, h = 42 + R() * 46, y = py(x + w / 2) + 6, k = R() > 0.5 ? 'bld' : 'bld2'; o[k] += box(x, y - h, w, h);
+      if (R() > 0.4) o.roofs += 'M' + r1(x - 3) + ' ' + r1(y - h) + 'l' + r1(w / 2 + 3) + ' -15l' + r1(w / 2 + 3) + ' 15z';
+      for (let c = x + 7; c < x + w - 9; c += 13) for (let q = y - h + 8; q < y - 18; q += 16) o.win += box(c, q, 6, 8);
+      x += w + (R() > 0.7 ? 18 : 3);
+    }
+    if (z === 'vesnice') for (let x = a + 14; x < b - 44; x += 62 + R() * 26) { const y = py(x + 20) + 6; o.bld += box(x, y - 26, 40, 26); o.roofs += 'M' + r1(x - 5) + ' ' + r1(y - 26) + 'l25 -20l25 20z'; o.win += box(x + 8, y - 19, 7, 8) + box(x + 25, y - 19, 7, 8); }
+    if (z === 'pole' || z === 'louka') for (let x = a + 24; x < b - 20; x += 74 + R() * 70) { const y = py(x), r = 13 + R() * 7; o.trunks += 'M' + r1(x) + ' ' + r1(y + 2) + 'v-16'; o.round += 'M' + r1(x - r) + ' ' + r1(y - 13 - r) + 'a' + r1(r) + ' ' + r1(r) + ' 0 1 0 ' + r1(2 * r) + ' 0a' + r1(r) + ' ' + r1(r) + ' 0 1 0 ' + r1(-2 * r) + ' 0z'; }
+    if (z === 'skaly') for (let x = a + 16; x < b - 16; x += 44 + R() * 40) { const y = py(x) + 5, h = 12 + R() * 18; o.rocks += 'M' + r1(x - 20) + ' ' + r1(y) + 'l9 ' + r1(-h * 0.7) + 'l12 ' + r1(-h * 0.3) + 'l12 ' + r1(h * 0.4) + 'l8 ' + r1(h * 0.6) + 'z'; o.rocks2 += 'M' + r1(x + 1) + ' ' + r1(y - h) + 'l12 ' + r1(h * 0.4) + 'l8 ' + r1(h * 0.6) + 'h-14z'; }
+    if (z === 'voda') {
+      const m = (a + b) / 2, y = Math.max(py(a), py(m), py(b)) + 9, q = Math.min(40, (b - a) / 4);
+      o.water += 'M' + r1(a) + ' ' + r1(y) + 'H' + r1(b) + 'Q' + r1(b - q) + ' ' + r1(y + 16) + ' ' + r1(m) + ' ' + r1(y + 16) + 'Q' + r1(a + q) + ' ' + r1(y + 16) + ' ' + r1(a) + ' ' + r1(y) + 'z';
+      for (let x = a + 50; x < b - 60; x += 52) o.waves += 'M' + r1(x) + ' ' + r1(y + 5 + R() * 7) + 'h22';
+      const s = SEG.find((q) => !q.wait && m <= q.gb);
+      if (s && info(s.m).draha !== 'pesina') { o.piers += box(a, y - 8, b - a, 6); for (let x = a + 40; x < b - 20; x += 74) o.piers += box(x, y - 4, 9, 18); }
+    }
+  }
+  SEG.forEach((s, i) => { if (s.wait) return; const a = i ? s.ga : -1400, b = i < SEG.length - 1 ? s.gb : LG + 1500; const D = { kolej: 'rail', pesina: 'trail', silnice: 'road' }[info(s.m).draha]; if (D) o[D] += line(a, b, 0); });
+  o.ground = line(-1400, LG + 1500, 4) + 'V330H-1400z';
+  const hill = (n, base, amp, w) => { let q = 'M-1400 400V' + base, x = -1400; while (x < n) { q += 'q' + w / 2 + ' ' + r1(-amp * (0.7 + R() * 0.9)) + ' ' + w + ' 0'; x += w; } return q + 'V400z'; };
+  o.far = hill(LG * 0.3 + 1700, 150, 170, 430); o.mid = hill(LG * 0.6 + 1700, 200, 150, 330);
+  o.cloud = ''; for (let x = -1300; x < L * 0.45 + 1500; x += 170 + R() * 150) { const k = 0.8 + R() * 0.9, y = -R() * 470 + 30, f = (n) => r1(n * k); o.cloud += 'M' + r1(x) + ' ' + r1(y) + 'q' + [10, -26, 38, -20, 14, -22, 38, -8, 34, -6, 34, 28].map((n, i) => i === 0 ? f(n) : ' ' + f(n)).join('').trim().replace(/^(\S+ \S+ \S+ \S+) (\S+ \S+ \S+ \S+) (.+)$/, '$1q$2q$3') + 'z'; }
+  o.rain = ''; for (let i = 0; i < 80; i++) { const x = R() * 2600 - 100, y = R() * 200; for (let j = -1; j < 6; j++) o.rain += 'M' + r1(x) + ' ' + r1(y + j * 200) + 'l-5 24'; }
+  o.bars = SEG.filter((s) => !s.wait).map((s) => { const c = info(s.m).barva; return { x: px(s.ga), w: px(s.gb - s.ga), c: s.est ? 'repeating-linear-gradient(90deg, ' + c + ' 0 14px, #ffffff 14px 22px)' : c }; });
+  const dur = (m) => m >= 90 ? Math.round(m / 60) + ' h' : Math.round(m) + ' min';
+  o.stops = STOP.map((z) => ({ a: z.a, b: z.b, x: px(z.a), w: px(z.b - z.a), t: (z.wait ? info(z.m).nazev : 'stojíme') + ' ' + dur(z.t1 - z.t0) }));
+  o.off = (t) => { let v = d.trasa[0].cas; for (const p of d.trasa) if (mins(p.cas) <= t) v = p.cas; return offs(v); };
+  o.hm = (t) => { const q = new Date((t + o.off(t)) * 60000); return q.getUTCHours() + ':' + String(q.getUTCMinutes()).padStart(2, '0'); };
+  const day = (t) => Math.floor((t + o.off(t)) / 1440), names = ['ne', 'po', 'út', 'st', 'čt', 'pá', 'so'];
+  const dm = (n) => { const q = new Date(n * 864e5); return q.getUTCDate() + '. ' + (q.getUTCMonth() + 1) + '.'; }, dw = (n) => names[new Date(n * 864e5).getUTCDay()] + ' ' + dm(n);
+  const first = day(P[0].t), last = day(P[P.length - 1].t), title = {}; (d.dny || []).forEach((q) => { title[Math.round(Date.parse(q.den) / 864e5)] = q.nazev; });
+  o.dayOf = (t) => day(t) - first; o.days = [];
+  for (let n = first; n <= last; n++) { const g = SEG.find((q) => !q.wait && day(q.t0) === n), m = P.find((p) => day(p.t) >= n); o.days.push({ x: n === first ? 0 : g ? g.a : Math.min(L, xT(n * 1440 - o.off(m.t))), n: n - first + 1, lab: 'Den ' + (n - first + 1), date: dw(n), name: title[n] || '' }); }
+  o.times = []; o.kms = []; let lt = -99, lk = -99;
+  for (const s of SEG) {
+    const st = [5, 10, 15, 30, 60, 120, 240].find((q) => q * (s.b - s.a) / (s.t1 - s.t0) >= 100) || 480;
+    for (let t = Math.ceil(s.t0 / st) * st; t < s.t1; t += st) { const x = xT(t); if (x - lt > 58) { o.times.push({ x: px(x), t: o.hm(t) === '0:00' ? dw(day(t)) : o.hm(t) }); lt = x; } }
+    if (s.wait || s.k1 <= s.k0) continue;
+    const sk = [1, 2, 5, 10, 20, 50, 100, 200].find((q) => q * (s.gb - s.ga) / (s.k1 - s.k0) >= 64) || 500;
+    for (let k = Math.ceil(s.k0 / sk) * sk; k < s.k1; k += sk) { const x = xK(k); if (x - lk > 58) { o.kms.push({ x: px(x), t: k + ' km' }); lk = x; } }
+  }
+  o.evs = evs.map((e) => { const x = xT(mins(e.cas)), gx = gT(mins(e.cas)), i = info.ikona(e.typ); return { a: x, b: e.do ? xT(mins(e.do)) : x, typ: e.typ, kdo: e.kdo, g: gx, h: e.nadpis, t: e.text || '', x: px(gx), y: px(Math.max(118, 330 - py(gx) - 52)), i }; });
+  const walk = SEG.filter((s) => info(s.m).draha === 'pesina').reduce((q, s) => q + s.k1 - s.k0, 0), n0 = (n) => String(Math.round(n));
+  const sum = n0(P[P.length - 1].km) + ' km' + (walk ? ', z toho ' + n0(walk) + ' pěšky' : '') + '. ' + (o.days.length > 1 ? o.days.length + (o.days.length < 5 ? ' dny' : ' dní') + ', od ' + dm(first) + ' do ' + dm(last) + ' ' + new Date(last * 864e5).getUTCFullYear() + '.' : 'Od ' + o.hm(P[0].t) + ' do ' + o.hm(P[P.length - 1].t) + '.');
+  o.cards = [{ x: 0, plain: true, bg: '#14302a', fg: '#ffffff', h: d.cesta.nazev, t: d.cesta.perex || '', sum, big: true }].concat(obs.map((c) => {
+    const x = xT(mins(c.cas)), full = c.typ === 'foto' || c.typ === 'video';
+    return { x, plain: c.typ === 'text', full, split: c.typ === 'foto-text', vid: c.typ === 'video', src: c.nahled || c.soubor, alt: c.popis || '', h: c.nadpis, t: c.text || '', sum: '', bg: full ? '#14302a' : '#ffffff', fg: full ? '#ffffff' : '#14302a' };
+  }));
+  o.days.slice(1).forEach((q) => o.cards.push({ x: q.x, plain: true, bg: '#14302a', fg: '#ffffff', h: q.name || q.lab, t: q.name ? q.lab + ', ' + q.date : q.date, sum: '' }));
+  o.cards.sort((p, q) => p.x - q.x);
+  o.nav = SEG.filter((s) => !s.wait).map((s) => { const c = o.cards.find((q, i) => i && q.x >= s.a && q.x < s.b); return { a: s.a, d: o.dayOf(s.t0), n: info(s.m).nazev, to: c ? c.x : (s.a + s.b) / 2 }; });
+  // počasí: teplota, oblačnost a vítr plynule mezi hodinami; srážky platí pro hodinu, která záznamu předchází
+  const W = (d.pocasi || []).map((w) => ({ t: mins(w.cas), c: w.teplota, cl: w.oblacnost, r: w.srazky, s: w.snih || 0, v: w.vitr || 0, k: w.kod }));
+  o.wx = (t) => { if (!W.length) return null; const n = W.find((w) => w.t >= t) || W[W.length - 1], f = (k) => W.length > 1 ? lin(W, t, 't', k) : W[0][k]; return { c: f('c'), cl: f('cl'), v: f('v'), r: n.r, s: n.s, k: n.k }; };
+  const sun = (d.slunce || []).map((s) => [mins(s.vychod), mins(s.zapad)]);
+  o.day = (t) => { if (!sun.length) return 0.5; const s = sun.reduce((a, b) => Math.abs(t - (b[0] + b[1]) / 2) < Math.abs(t - (a[0] + a[1]) / 2) ? b : a); return (t - s[0]) / (s[1] - s[0]); };
+  o.note = d.cesta.poznamka ? '(' + d.cesta.poznamka + ')' : ''; o.title = d.cesta.nazev;
+  return o;
+}

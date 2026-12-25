@@ -1,0 +1,423 @@
+{
+ "format": "cestopis",
+ "verze": 2,
+ "cesta": {
+  "nazev": "Autem k přehradě a na kolech kolem ní",
+  "perex": "Dva dospělí, jedno dítě a pes. Auto zapadlo hned první den.",
+  "poznamka": "smyšlená ukázka",
+  "casovePasmo": "Europe/Prague"
+ },
+ "lide": [
+  {
+   "id": "ridic",
+   "postava": "dospely",
+   "doplnky": [
+    "cepice"
+   ],
+   "barvy": {
+    "triko": "#1f5fae",
+    "cepice": "#c92b25"
+   }
+  },
+  {
+   "id": "navigator",
+   "postava": "dospely",
+   "uces": "dlouhe",
+   "barvy": {
+    "triko": "#8e4fa8",
+    "vlasy": "#c98a3a"
+   }
+  },
+  {
+   "id": "dite",
+   "postava": "dite",
+   "doplnky": [
+    "cepice"
+   ],
+   "barvy": {
+    "triko": "#f2a516",
+    "cepice": "#2f8f6b"
+   },
+   "prostredky": {
+    "nase-kola": {
+     "hlavni": "#f2a516"
+    }
+   }
+  },
+  {
+   "id": "pes",
+   "postava": "pes"
+  }
+ ],
+ "prostredky": [
+  {
+   "id": "nase-auto",
+   "druh": "auto",
+   "barvy": {
+    "hlavni": "#c4473a"
+   },
+   "doplnky": [
+    "nosic"
+   ]
+  },
+  {
+   "id": "nase-kola",
+   "druh": "kolo",
+   "nazev": "Na kolech",
+   "doplnky": [
+    "brasny"
+   ]
+  }
+ ],
+ "useky": [
+  {
+   "doprava": "nase-auto",
+   "od": "2026-07-11T13:00:00+02:00",
+   "do": "2026-07-11T15:30:00+02:00",
+   "odkud": "Lipany",
+   "kam": "Tábořiště",
+   "presnost": "odhad"
+  },
+  {
+   "doprava": "nocleh",
+   "od": "2026-07-11T15:30:00+02:00",
+   "do": "2026-07-12T09:30:00+02:00",
+   "odkud": "Tábořiště",
+   "kam": "Tábořiště",
+   "presnost": "zaznam"
+  },
+  {
+   "doprava": "nase-kola",
+   "od": "2026-07-12T09:30:00+02:00",
+   "do": "2026-07-12T12:10:00+02:00",
+   "odkud": "Tábořiště",
+   "kam": "Přístav",
+   "presnost": "zaznam"
+  },
+  {
+   "doprava": "pesky",
+   "od": "2026-07-12T12:10:00+02:00",
+   "do": "2026-07-12T13:20:00+02:00",
+   "odkud": "Přístav",
+   "kam": "Rozhledna",
+   "presnost": "zaznam"
+  }
+ ],
+ "trasa": [
+  {
+   "cas": "2026-07-11T13:00:00+02:00",
+   "km": 0,
+   "vyska": 240
+  },
+  {
+   "cas": "2026-07-11T13:50:00+02:00",
+   "km": 52,
+   "vyska": 330
+  },
+  {
+   "cas": "2026-07-11T14:30:00+02:00",
+   "km": 88,
+   "vyska": 470
+  },
+  {
+   "cas": "2026-07-11T15:05:00+02:00",
+   "km": 90,
+   "vyska": 515
+  },
+  {
+   "cas": "2026-07-11T15:23:00+02:00",
+   "km": 90,
+   "vyska": 515
+  },
+  {
+   "cas": "2026-07-11T15:30:00+02:00",
+   "km": 104,
+   "vyska": 500
+  },
+  {
+   "cas": "2026-07-12T09:30:00+02:00",
+   "km": 104,
+   "vyska": 500
+  },
+  {
+   "cas": "2026-07-12T10:20:00+02:00",
+   "km": 114,
+   "vyska": 540
+  },
+  {
+   "cas": "2026-07-12T10:55:00+02:00",
+   "km": 120.5,
+   "vyska": 505
+  },
+  {
+   "cas": "2026-07-12T11:07:00+02:00",
+   "km": 120.5,
+   "vyska": 505
+  },
+  {
+   "cas": "2026-07-12T12:10:00+02:00",
+   "km": 131,
+   "vyska": 512
+  },
+  {
+   "cas": "2026-07-12T13:20:00+02:00",
+   "km": 134.2,
+   "vyska": 650
+  }
+ ],
+ "okoli": [
+  {
+   "odKm": 0,
+   "doKm": 12,
+   "typ": "mesto"
+  },
+  {
+   "odKm": 12,
+   "doKm": 48,
+   "typ": "pole"
+  },
+  {
+   "odKm": 48,
+   "doKm": 60,
+   "typ": "vesnice"
+  },
+  {
+   "odKm": 60,
+   "doKm": 84,
+   "typ": "les"
+  },
+  {
+   "odKm": 84,
+   "doKm": 107,
+   "typ": "louka"
+  },
+  {
+   "odKm": 107,
+   "doKm": 112,
+   "typ": "les"
+  },
+  {
+   "odKm": 112,
+   "doKm": 116,
+   "typ": "louka"
+  },
+  {
+   "odKm": 116,
+   "doKm": 119,
+   "typ": "voda",
+   "nazev": "zátoka"
+  },
+  {
+   "odKm": 119,
+   "doKm": 126,
+   "typ": "les"
+  },
+  {
+   "odKm": 126,
+   "doKm": 130,
+   "typ": "louka"
+  },
+  {
+   "odKm": 130,
+   "doKm": 132,
+   "typ": "vesnice"
+  },
+  {
+   "odKm": 132,
+   "doKm": 134.2,
+   "typ": "les"
+  }
+ ],
+ "mista": [
+  {
+   "km": 0,
+   "nazev": "Lipany"
+  },
+  {
+   "km": 104,
+   "nazev": "Tábořiště"
+  },
+  {
+   "km": 131,
+   "nazev": "Přístav"
+  },
+  {
+   "km": 134.2,
+   "nazev": "Rozhledna",
+   "vyska": 650
+  }
+ ],
+ "slunce": [
+  {
+   "den": "2026-07-11",
+   "vychod": "2026-07-11T05:05:00+02:00",
+   "zapad": "2026-07-11T21:05:00+02:00"
+  },
+  {
+   "den": "2026-07-12",
+   "vychod": "2026-07-12T05:05:00+02:00",
+   "zapad": "2026-07-12T21:05:00+02:00"
+  }
+ ],
+ "dny": [
+  {
+   "den": "2026-07-11",
+   "nazev": "Cesta na tábořiště"
+  },
+  {
+   "den": "2026-07-12",
+   "nazev": "Kolem přehrady"
+  }
+ ],
+ "pocasi": [
+  {
+   "cas": "2026-07-11T12:00:00+02:00",
+   "teplota": 22,
+   "oblacnost": 60,
+   "srazky": 0,
+   "vitr": 10,
+   "kod": 2,
+   "zdroj": "rucne"
+  },
+  {
+   "cas": "2026-07-11T13:00:00+02:00",
+   "teplota": 21,
+   "oblacnost": 85,
+   "srazky": 0.8,
+   "vitr": 11,
+   "kod": 61,
+   "zdroj": "rucne"
+  },
+  {
+   "cas": "2026-07-11T14:00:00+02:00",
+   "teplota": 20,
+   "oblacnost": 95,
+   "srazky": 1.6,
+   "vitr": 12,
+   "kod": 63,
+   "zdroj": "rucne"
+  },
+  {
+   "cas": "2026-07-11T15:00:00+02:00",
+   "teplota": 20,
+   "oblacnost": 70,
+   "srazky": 0.1,
+   "vitr": 8,
+   "kod": 61,
+   "zdroj": "rucne"
+  },
+  {
+   "cas": "2026-07-11T16:00:00+02:00",
+   "teplota": 22,
+   "oblacnost": 40,
+   "srazky": 0,
+   "vitr": 9,
+   "kod": 1,
+   "zdroj": "rucne"
+  },
+  {
+   "cas": "2026-07-11T20:00:00+02:00",
+   "teplota": 18,
+   "oblacnost": 15,
+   "srazky": 0,
+   "vitr": 8,
+   "kod": 0,
+   "zdroj": "rucne"
+  },
+  {
+   "cas": "2026-07-11T23:00:00+02:00",
+   "teplota": 14,
+   "oblacnost": 10,
+   "srazky": 0,
+   "vitr": 11,
+   "kod": 0,
+   "zdroj": "rucne"
+  },
+  {
+   "cas": "2026-07-12T05:00:00+02:00",
+   "teplota": 11,
+   "oblacnost": 10,
+   "srazky": 0,
+   "vitr": 8,
+   "kod": 0,
+   "zdroj": "rucne"
+  },
+  {
+   "cas": "2026-07-12T09:00:00+02:00",
+   "teplota": 18,
+   "oblacnost": 10,
+   "srazky": 0,
+   "vitr": 12,
+   "kod": 0,
+   "zdroj": "rucne"
+  },
+  {
+   "cas": "2026-07-12T12:00:00+02:00",
+   "teplota": 24,
+   "oblacnost": 25,
+   "srazky": 0,
+   "vitr": 10,
+   "kod": 1,
+   "zdroj": "rucne"
+  },
+  {
+   "cas": "2026-07-12T14:00:00+02:00",
+   "teplota": 26,
+   "oblacnost": 30,
+   "srazky": 0,
+   "vitr": 12,
+   "kod": 2,
+   "zdroj": "rucne"
+  }
+ ],
+ "obsah": [
+  {
+   "cas": "2026-07-11T13:45:00+02:00",
+   "typ": "text",
+   "nadpis": "Ještě kousek",
+   "text": "Pes spí, dítě se ptá, kdy tam budeme, a začíná pršet."
+  },
+  {
+   "cas": "2026-07-11T15:12:00+02:00",
+   "typ": "text",
+   "nadpis": "Tlač, ještě tlač!",
+   "text": "Zkratka přes louku vypadala na mapě líp. Pes dohlížel."
+  },
+  {
+   "cas": "2026-07-11T19:00:00+02:00",
+   "typ": "text",
+   "nadpis": "Oheň a buřty",
+   "text": "Bláto z bot opadalo až večer."
+  },
+  {
+   "cas": "2026-07-12T10:05:00+02:00",
+   "typ": "text",
+   "nadpis": "První kopec",
+   "text": "Pes běží vedle kol a jako jediný se nezadýchal."
+  },
+  {
+   "cas": "2026-07-12T12:45:00+02:00",
+   "typ": "text",
+   "nadpis": "Na rozhlednu pěšky",
+   "text": "Kola čekají v přístavu, my stoupáme lesem."
+  }
+ ],
+ "udalosti": [
+  {
+   "cas": "2026-07-11T15:05:00+02:00",
+   "do": "2026-07-11T15:23:00+02:00",
+   "typ": "zapadnuti",
+   "nadpis": "Zapadli jsme na louce",
+   "text": "Osmnáct minut tlačení a jsme venku.",
+   "kdo": "ridic"
+  },
+  {
+   "cas": "2026-07-12T10:55:00+02:00",
+   "do": "2026-07-12T11:07:00+02:00",
+   "typ": "pad",
+   "nadpis": "Pád z kola",
+   "text": "Kořen přes cestu. Koleno přežilo.",
+   "kdo": "dite"
+  }
+ ]
+}

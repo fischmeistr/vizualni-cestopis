@@ -1,0 +1,802 @@
+{
+ "format": "cestopis",
+ "verze": 2,
+ "cesta": {
+  "nazev": "Na Šerou horu a zpátky",
+  "perex": "Vlakem, autobusem, pěšky a s jednou nocí ve stanu. Posouvej příběh do strany a jeď s námi.",
+  "poznamka": "smyšlená ukázka",
+  "casovePasmo": "Europe/Prague"
+ },
+ "lide": [
+  {
+   "id": "cestovatel",
+   "postava": "dospely",
+   "doplnky": [
+    "batoh"
+   ],
+   "barvy": {
+    "triko": "#d3302a"
+   }
+  },
+  {
+   "id": "spolucestujici",
+   "postava": "dospely",
+   "uces": "dlouhe",
+   "doplnky": [
+    "batoh"
+   ],
+   "barvy": {
+    "triko": "#f2a516",
+    "batoh": "#14302a",
+    "vlasy": "#7a4327"
+   }
+  }
+ ],
+ "prostredky": [
+  {
+   "id": "ranni-vlak",
+   "druh": "vlak",
+   "vagony": 2
+  },
+  {
+   "id": "autobus-do-hor",
+   "druh": "autobus"
+  },
+  {
+   "id": "vlak-domu",
+   "druh": "vlak",
+   "vagony": 1,
+   "barvy": {
+    "hlavni": "#2f8f6b"
+   }
+  }
+ ],
+ "useky": [
+  {
+   "doprava": "ranni-vlak",
+   "od": "2026-09-26T07:10:00+02:00",
+   "do": "2026-09-26T08:52:00+02:00",
+   "odkud": "Lipany",
+   "kam": "Podlesí",
+   "presnost": "odhad"
+  },
+  {
+   "doprava": "prestup",
+   "od": "2026-09-26T08:52:00+02:00",
+   "do": "2026-09-26T09:10:00+02:00",
+   "odkud": "Podlesí",
+   "kam": "Podlesí",
+   "presnost": "odhad"
+  },
+  {
+   "doprava": "autobus-do-hor",
+   "od": "2026-09-26T09:10:00+02:00",
+   "do": "2026-09-26T09:48:00+02:00",
+   "odkud": "Podlesí",
+   "kam": "Horní Ves",
+   "presnost": "zaznam"
+  },
+  {
+   "doprava": "prestup",
+   "od": "2026-09-26T09:48:00+02:00",
+   "do": "2026-09-26T10:00:00+02:00",
+   "odkud": "Horní Ves",
+   "kam": "Horní Ves",
+   "presnost": "zaznam"
+  },
+  {
+   "doprava": "pesky",
+   "od": "2026-09-26T10:00:00+02:00",
+   "do": "2026-09-26T14:20:00+02:00",
+   "odkud": "Horní Ves",
+   "kam": "Dolní Ves",
+   "presnost": "zaznam"
+  },
+  {
+   "doprava": "prestup",
+   "od": "2026-09-26T14:20:00+02:00",
+   "do": "2026-09-26T14:45:00+02:00",
+   "odkud": "Dolní Ves",
+   "kam": "Dolní Ves",
+   "presnost": "zaznam"
+  },
+  {
+   "doprava": "autobus-do-hor",
+   "od": "2026-09-26T14:45:00+02:00",
+   "do": "2026-09-26T15:37:00+02:00",
+   "odkud": "Dolní Ves",
+   "kam": "Kamenec",
+   "presnost": "zaznam"
+  },
+  {
+   "doprava": "nocleh",
+   "od": "2026-09-26T15:37:00+02:00",
+   "do": "2026-09-27T09:05:00+02:00",
+   "odkud": "Kamenec",
+   "kam": "Kamenec",
+   "presnost": "zaznam"
+  },
+  {
+   "doprava": "vlak-domu",
+   "od": "2026-09-27T09:05:00+02:00",
+   "do": "2026-09-27T10:40:00+02:00",
+   "odkud": "Kamenec",
+   "kam": "Lipany",
+   "presnost": "odhad"
+  }
+ ],
+ "trasa": [
+  {
+   "cas": "2026-09-26T07:10:00+02:00",
+   "km": 0,
+   "vyska": 235
+  },
+  {
+   "cas": "2026-09-26T07:33:00+02:00",
+   "km": 17.7,
+   "vyska": 250
+  },
+  {
+   "cas": "2026-09-26T07:52:00+02:00",
+   "km": 31.9,
+   "vyska": 238
+  },
+  {
+   "cas": "2026-09-26T08:17:00+02:00",
+   "km": 51.4,
+   "vyska": 236
+  },
+  {
+   "cas": "2026-09-26T08:34:00+02:00",
+   "km": 63.8,
+   "vyska": 320
+  },
+  {
+   "cas": "2026-09-26T08:52:00+02:00",
+   "km": 78,
+   "vyska": 410
+  },
+  {
+   "cas": "2026-09-26T09:10:00+02:00",
+   "km": 78,
+   "vyska": 412
+  },
+  {
+   "cas": "2026-09-26T09:26:00+02:00",
+   "km": 87.6,
+   "vyska": 520
+  },
+  {
+   "cas": "2026-09-26T09:48:00+02:00",
+   "km": 101,
+   "vyska": 690
+  },
+  {
+   "cas": "2026-09-26T10:00:00+02:00",
+   "km": 101,
+   "vyska": 692
+  },
+  {
+   "cas": "2026-09-26T10:55:00+02:00",
+   "km": 103.6,
+   "vyska": 800
+  },
+  {
+   "cas": "2026-09-26T11:45:00+02:00",
+   "km": 105.7,
+   "vyska": 960
+  },
+  {
+   "cas": "2026-09-26T12:20:00+02:00",
+   "km": 107.4,
+   "vyska": 1210
+  },
+  {
+   "cas": "2026-09-26T12:50:00+02:00",
+   "km": 107.4,
+   "vyska": 1210
+  },
+  {
+   "cas": "2026-09-26T13:05:00+02:00",
+   "km": 108.5,
+   "vyska": 1110
+  },
+  {
+   "cas": "2026-09-26T13:30:00+02:00",
+   "km": 110.2,
+   "vyska": 945
+  },
+  {
+   "cas": "2026-09-26T13:42:00+02:00",
+   "km": 110.2,
+   "vyska": 945
+  },
+  {
+   "cas": "2026-09-26T13:47:00+02:00",
+   "km": 110.5,
+   "vyska": 932
+  },
+  {
+   "cas": "2026-09-26T14:02:00+02:00",
+   "km": 112.1,
+   "vyska": 930
+  },
+  {
+   "cas": "2026-09-26T14:20:00+02:00",
+   "km": 113,
+   "vyska": 762
+  },
+  {
+   "cas": "2026-09-26T14:45:00+02:00",
+   "km": 113,
+   "vyska": 758
+  },
+  {
+   "cas": "2026-09-26T15:02:00+02:00",
+   "km": 123.1,
+   "vyska": 600
+  },
+  {
+   "cas": "2026-09-26T15:14:00+02:00",
+   "km": 123.1,
+   "vyska": 600
+  },
+  {
+   "cas": "2026-09-26T15:37:00+02:00",
+   "km": 136,
+   "vyska": 380
+  },
+  {
+   "cas": "2026-09-27T09:05:00+02:00",
+   "km": 136,
+   "vyska": 380
+  },
+  {
+   "cas": "2026-09-27T10:40:00+02:00",
+   "km": 226,
+   "vyska": 235
+  }
+ ],
+ "okoli": [
+  {
+   "odKm": 0,
+   "doKm": 18.4,
+   "typ": "mesto"
+  },
+  {
+   "odKm": 18.4,
+   "doKm": 33.7,
+   "typ": "pole"
+  },
+  {
+   "odKm": 33.7,
+   "doKm": 49.6,
+   "typ": "voda",
+   "nazev": "řeka Lipka"
+  },
+  {
+   "odKm": 49.6,
+   "doKm": 62,
+   "typ": "pole"
+  },
+  {
+   "odKm": 62,
+   "doKm": 73.7,
+   "typ": "les"
+  },
+  {
+   "odKm": 73.7,
+   "doKm": 80.3,
+   "typ": "mesto"
+  },
+  {
+   "odKm": 80.3,
+   "doKm": 86.6,
+   "typ": "louka"
+  },
+  {
+   "odKm": 86.6,
+   "doKm": 99.5,
+   "typ": "les"
+  },
+  {
+   "odKm": 99.5,
+   "doKm": 101.4,
+   "typ": "vesnice"
+  },
+  {
+   "odKm": 101.4,
+   "doKm": 105.5,
+   "typ": "les"
+  },
+  {
+   "odKm": 105.5,
+   "doKm": 109.1,
+   "typ": "skaly"
+  },
+  {
+   "odKm": 109.1,
+   "doKm": 110.5,
+   "typ": "les"
+  },
+  {
+   "odKm": 110.5,
+   "doKm": 112.1,
+   "typ": "voda",
+   "nazev": "jezírko"
+  },
+  {
+   "odKm": 112.1,
+   "doKm": 112.7,
+   "typ": "les"
+  },
+  {
+   "odKm": 112.7,
+   "doKm": 114.3,
+   "typ": "vesnice"
+  },
+  {
+   "odKm": 114.3,
+   "doKm": 120.4,
+   "typ": "louka"
+  },
+  {
+   "odKm": 120.4,
+   "doKm": 129.6,
+   "typ": "les"
+  },
+  {
+   "odKm": 129.6,
+   "doKm": 132,
+   "typ": "mesto"
+  },
+  {
+   "odKm": 132,
+   "doKm": 137,
+   "typ": "louka"
+  },
+  {
+   "odKm": 137,
+   "doKm": 170,
+   "typ": "pole"
+  },
+  {
+   "odKm": 170,
+   "doKm": 198,
+   "typ": "les"
+  },
+  {
+   "odKm": 198,
+   "doKm": 214,
+   "typ": "louka"
+  },
+  {
+   "odKm": 214,
+   "doKm": 226,
+   "typ": "mesto"
+  }
+ ],
+ "mista": [
+  {
+   "km": 0,
+   "nazev": "Lipany"
+  },
+  {
+   "km": 78,
+   "nazev": "Podlesí"
+  },
+  {
+   "km": 101,
+   "nazev": "Horní Ves"
+  },
+  {
+   "km": 107.4,
+   "nazev": "Šerá hora",
+   "vyska": 1210
+  },
+  {
+   "km": 113,
+   "nazev": "Dolní Ves"
+  },
+  {
+   "km": 136,
+   "nazev": "Kamenec"
+  },
+  {
+   "km": 226,
+   "nazev": "Lipany"
+  }
+ ],
+ "slunce": [
+  {
+   "den": "2026-09-26",
+   "vychod": "2026-09-26T06:55:00+02:00",
+   "zapad": "2026-09-26T18:50:00+02:00"
+  },
+  {
+   "den": "2026-09-27",
+   "vychod": "2026-09-27T06:57:00+02:00",
+   "zapad": "2026-09-27T18:47:00+02:00"
+  }
+ ],
+ "dny": [
+  {
+   "den": "2026-09-26",
+   "nazev": "Přes Šerou horu"
+  },
+  {
+   "den": "2026-09-27",
+   "nazev": "Domů po trati"
+  }
+ ],
+ "pocasi": [
+  {
+   "cas": "2026-09-26T07:00:00+02:00",
+   "teplota": 8,
+   "oblacnost": 10,
+   "srazky": 0,
+   "snih": 0,
+   "vitr": 6,
+   "kod": 1,
+   "zdroj": "rucne"
+  },
+  {
+   "cas": "2026-09-26T08:00:00+02:00",
+   "teplota": 9,
+   "oblacnost": 15,
+   "srazky": 0,
+   "snih": 0,
+   "vitr": 7,
+   "kod": 1,
+   "zdroj": "rucne"
+  },
+  {
+   "cas": "2026-09-26T09:00:00+02:00",
+   "teplota": 12,
+   "oblacnost": 45,
+   "srazky": 0,
+   "snih": 0,
+   "vitr": 10,
+   "kod": 2,
+   "zdroj": "rucne"
+  },
+  {
+   "cas": "2026-09-26T10:00:00+02:00",
+   "teplota": 12,
+   "oblacnost": 85,
+   "srazky": 0,
+   "snih": 0,
+   "vitr": 16,
+   "kod": 3,
+   "zdroj": "rucne"
+  },
+  {
+   "cas": "2026-09-26T11:00:00+02:00",
+   "teplota": 10,
+   "oblacnost": 100,
+   "srazky": 2.4,
+   "snih": 0,
+   "vitr": 22,
+   "kod": 63,
+   "zdroj": "rucne"
+  },
+  {
+   "cas": "2026-09-26T12:00:00+02:00",
+   "teplota": 9,
+   "oblacnost": 70,
+   "srazky": 0.2,
+   "snih": 0,
+   "vitr": 26,
+   "kod": 80,
+   "zdroj": "rucne"
+  },
+  {
+   "cas": "2026-09-26T13:00:00+02:00",
+   "teplota": 11,
+   "oblacnost": 35,
+   "srazky": 0,
+   "snih": 0,
+   "vitr": 24,
+   "kod": 2,
+   "zdroj": "rucne"
+  },
+  {
+   "cas": "2026-09-26T14:00:00+02:00",
+   "teplota": 15,
+   "oblacnost": 15,
+   "srazky": 0,
+   "snih": 0,
+   "vitr": 14,
+   "kod": 1,
+   "zdroj": "rucne"
+  },
+  {
+   "cas": "2026-09-26T15:00:00+02:00",
+   "teplota": 18,
+   "oblacnost": 10,
+   "srazky": 0,
+   "snih": 0,
+   "vitr": 9,
+   "kod": 1,
+   "zdroj": "rucne"
+  },
+  {
+   "cas": "2026-09-26T16:00:00+02:00",
+   "teplota": 18,
+   "oblacnost": 20,
+   "srazky": 0,
+   "snih": 0,
+   "vitr": 8,
+   "kod": 1,
+   "zdroj": "rucne"
+  },
+  {
+   "cas": "2026-09-26T17:00:00+02:00",
+   "teplota": 17,
+   "oblacnost": 20,
+   "srazky": 0,
+   "snih": 0,
+   "vitr": 7,
+   "kod": 1,
+   "zdroj": "rucne"
+  },
+  {
+   "cas": "2026-09-26T18:00:00+02:00",
+   "teplota": 15,
+   "oblacnost": 20,
+   "srazky": 0,
+   "snih": 0,
+   "vitr": 6,
+   "kod": 1,
+   "zdroj": "rucne"
+  },
+  {
+   "cas": "2026-09-26T19:00:00+02:00",
+   "teplota": 13,
+   "oblacnost": 15,
+   "srazky": 0,
+   "snih": 0,
+   "vitr": 5,
+   "kod": 1,
+   "zdroj": "rucne"
+  },
+  {
+   "cas": "2026-09-26T20:00:00+02:00",
+   "teplota": 11,
+   "oblacnost": 10,
+   "srazky": 0,
+   "snih": 0,
+   "vitr": 4,
+   "kod": 1,
+   "zdroj": "rucne"
+  },
+  {
+   "cas": "2026-09-26T21:00:00+02:00",
+   "teplota": 10,
+   "oblacnost": 10,
+   "srazky": 0,
+   "snih": 0,
+   "vitr": 3,
+   "kod": 1,
+   "zdroj": "rucne"
+  },
+  {
+   "cas": "2026-09-26T22:00:00+02:00",
+   "teplota": 9,
+   "oblacnost": 10,
+   "srazky": 0,
+   "snih": 0,
+   "vitr": 3,
+   "kod": 1,
+   "zdroj": "rucne"
+  },
+  {
+   "cas": "2026-09-26T23:00:00+02:00",
+   "teplota": 8,
+   "oblacnost": 15,
+   "srazky": 0,
+   "snih": 0,
+   "vitr": 3,
+   "kod": 1,
+   "zdroj": "rucne"
+  },
+  {
+   "cas": "2026-09-27T00:00:00+02:00",
+   "teplota": 8,
+   "oblacnost": 20,
+   "srazky": 0,
+   "snih": 0,
+   "vitr": 3,
+   "kod": 1,
+   "zdroj": "rucne"
+  },
+  {
+   "cas": "2026-09-27T01:00:00+02:00",
+   "teplota": 7,
+   "oblacnost": 25,
+   "srazky": 0,
+   "snih": 0,
+   "vitr": 3,
+   "kod": 2,
+   "zdroj": "rucne"
+  },
+  {
+   "cas": "2026-09-27T02:00:00+02:00",
+   "teplota": 7,
+   "oblacnost": 30,
+   "srazky": 0,
+   "snih": 0,
+   "vitr": 3,
+   "kod": 2,
+   "zdroj": "rucne"
+  },
+  {
+   "cas": "2026-09-27T03:00:00+02:00",
+   "teplota": 6,
+   "oblacnost": 40,
+   "srazky": 0,
+   "snih": 0,
+   "vitr": 2,
+   "kod": 2,
+   "zdroj": "rucne"
+  },
+  {
+   "cas": "2026-09-27T04:00:00+02:00",
+   "teplota": 6,
+   "oblacnost": 60,
+   "srazky": 0,
+   "snih": 0,
+   "vitr": 2,
+   "kod": 3,
+   "zdroj": "rucne"
+  },
+  {
+   "cas": "2026-09-27T05:00:00+02:00",
+   "teplota": 5,
+   "oblacnost": 80,
+   "srazky": 0,
+   "snih": 0,
+   "vitr": 2,
+   "kod": 3,
+   "zdroj": "rucne"
+  },
+  {
+   "cas": "2026-09-27T06:00:00+02:00",
+   "teplota": 5,
+   "oblacnost": 90,
+   "srazky": 0,
+   "snih": 0,
+   "vitr": 2,
+   "kod": 45,
+   "zdroj": "rucne"
+  },
+  {
+   "cas": "2026-09-27T07:00:00+02:00",
+   "teplota": 5,
+   "oblacnost": 90,
+   "srazky": 0,
+   "snih": 0,
+   "vitr": 2,
+   "kod": 45,
+   "zdroj": "rucne"
+  },
+  {
+   "cas": "2026-09-27T08:00:00+02:00",
+   "teplota": 7,
+   "oblacnost": 70,
+   "srazky": 0,
+   "snih": 0,
+   "vitr": 3,
+   "kod": 45,
+   "zdroj": "rucne"
+  },
+  {
+   "cas": "2026-09-27T09:00:00+02:00",
+   "teplota": 10,
+   "oblacnost": 40,
+   "srazky": 0,
+   "snih": 0,
+   "vitr": 4,
+   "kod": 2,
+   "zdroj": "rucne"
+  },
+  {
+   "cas": "2026-09-27T10:00:00+02:00",
+   "teplota": 13,
+   "oblacnost": 25,
+   "srazky": 0,
+   "snih": 0,
+   "vitr": 6,
+   "kod": 1,
+   "zdroj": "rucne"
+  },
+  {
+   "cas": "2026-09-27T11:00:00+02:00",
+   "teplota": 15,
+   "oblacnost": 20,
+   "srazky": 0,
+   "snih": 0,
+   "vitr": 8,
+   "kod": 1,
+   "zdroj": "rucne"
+  }
+ ],
+ "obsah": [
+  {
+   "cas": "2026-09-26T08:03:00+02:00",
+   "typ": "video",
+   "nadpis": "Řeka drží s tratí krok",
+   "text": "Video z okénka, 0:24",
+   "nahled": "obr/reka.svg",
+   "popis": "Pohled z vlaku na řeku a kopce v ranním světle"
+  },
+  {
+   "cas": "2026-09-26T09:01:00+02:00",
+   "typ": "text",
+   "nadpis": "Osmnáct minut na přestup",
+   "text": "Kilometry stojí, čas běží. Stihli jsme kafe z automatu, dva rohlíky a zjistit, že autobus jede z druhé strany nádraží."
+  },
+  {
+   "cas": "2026-09-26T09:29:00+02:00",
+   "typ": "foto-text",
+   "nadpis": "Zatáčka za zatáčkou",
+   "text": "Údolí zůstalo dole a s každou serpentinou ubývá domů. V autobuse už sedíme jen my a pán s košíkem.",
+   "soubor": "obr/serpentiny.svg",
+   "popis": "Silnice se serpentinami v lese"
+  },
+  {
+   "cas": "2026-09-26T10:45:00+02:00",
+   "typ": "foto-text",
+   "nadpis": "Po červené vzhůru",
+   "text": "Prší, ale konečně máme vlastní tempo. Cesta se zvedá a první svačina padla dřív, než jsme čekali.",
+   "soubor": "obr/les.svg",
+   "popis": "Lesní cesta s červenou turistickou značkou na kmeni"
+  },
+  {
+   "cas": "2026-09-26T12:35:00+02:00",
+   "typ": "foto",
+   "nadpis": "Nahoře. 1 210 metrů a ticho",
+   "text": "Na lavičce jsme zůstali déle, než bylo v plánu.",
+   "soubor": "obr/vrchol.svg",
+   "popis": "Výhled z vrcholu na hřebeny hor"
+  },
+  {
+   "cas": "2026-09-26T13:52:00+02:00",
+   "typ": "foto-text",
+   "nadpis": "Nohy v ledové vodě",
+   "text": "Jezírko pod sedlem jsme měli jen projít. Vydrželi jsme v něm deset vteřin a vyprávíme to dodnes.",
+   "soubor": "obr/jezirko.svg",
+   "popis": "Horské jezírko mezi smrky"
+  },
+  {
+   "cas": "2026-09-26T15:06:00+02:00",
+   "typ": "foto-text",
+   "nadpis": "Boty pod sedačkou",
+   "text": "Autobus klesá zpátky mezi pole. Nikdo nemluví, všichni koukají z okna a kopec se pomalu zmenšuje.",
+   "soubor": "obr/sedadla.svg",
+   "popis": "Pohled přes sedadla autobusu na odpolední krajinu"
+  },
+  {
+   "cas": "2026-09-26T19:40:00+02:00",
+   "typ": "text",
+   "nadpis": "Stan na louce za vsí",
+   "text": "Polévka z ešusu, suché ponožky a první hvězdy. V devět už všichni spíme."
+  }
+ ],
+ "udalosti": [
+  {
+   "cas": "2026-09-26T13:30:00+02:00",
+   "do": "2026-09-26T13:42:00+02:00",
+   "typ": "pad",
+   "nadpis": "Pád na mokrém kameni",
+   "text": "Naštěstí jen odřené koleno."
+  },
+  {
+   "cas": "2026-09-26T15:02:00+02:00",
+   "do": "2026-09-26T15:14:00+02:00",
+   "typ": "porucha",
+   "nadpis": "Autobus se vaří",
+   "text": "Dvanáct minut čekáme, než vychladne motor."
+  }
+ ]
+}
