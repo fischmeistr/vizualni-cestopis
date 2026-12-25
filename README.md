@@ -4,7 +4,9 @@ Cestopisy vyprávěné jako příběh, který se posouvá do strany podél profi
 
 Web: https://fischmeistr.github.io/vizualni-cestopis/
 
-Obě zdejší cesty jsou zatím smyšlené ukázky:
+Skutečná cesta: [Žďárské vrchy, září 2026](https://fischmeistr.github.io/vizualni-cestopis/#2026-09-zdarske-vrchy).
+
+Smyšlené ukázky:
 [autem a na kolech](https://fischmeistr.github.io/vizualni-cestopis/#ukazka-autem),
 [vlakem, autobusem a pěšky](https://fischmeistr.github.io/vizualni-cestopis/#ukazka).
 

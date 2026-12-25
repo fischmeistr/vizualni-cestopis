@@ -5,6 +5,8 @@ const NS = 'http://www.w3.org/2000/svg';
 const g = (rodic, attrs = {}) => { const e = document.createElementNS(NS, 'g'); for (const k in attrs) e.setAttribute(k, attrs[k]); if (rodic) rodic.append(e); return e; };
 const ukaz = (e, o) => { e.style.display = o > 0.01 ? '' : 'none'; e.style.opacity = o; };
 const mix = (a, b, u) => a + (b - a) * u;
+// hodiny [22, 7] platí přes půlnoc
+const vHodinach = (h, [od, po]) => od <= po ? h >= od && h < po : h >= od || h < po;
 const tmavsi = (c) => /^#[0-9a-f]{6}$/i.test(c) ? '#' + [1, 3, 5].map((i) => Math.round(parseInt(c.slice(i, i + 2), 16) * 0.8).toString(16).padStart(2, '0')).join('') : c;
 let poradi = 0;
 
@@ -125,7 +127,7 @@ export class Scena {
   nakresli({ s, x, u, jede, udalost, sila, hodina, vecer }) {
     const S = this.sestava(s), p = S.p, R = sila > 0 && udalost.recept || null, py = this.py;
     for (const q of this.sestavy.values()) q.el.style.display = q === S ? '' : 'none';
-    const hlavni = R && (S.lide.find((q) => q.o.id === udalost.kdo) || S.lide[0]), V = R && R.prostredek, spi = p.spi && (hodina >= p.spi[0] || hodina < p.spi[1]);
+    const hlavni = R && (S.lide.find((q) => q.o.id === udalost.kdo) || S.lide[0]), V = R && R.prostredek, spi = p.spi && vHodinach(hodina, p.spi);
     const role = (q) => {
       if (!R) return null; const kdo = udalost.kdo && S.lide.some((w) => w.o.id === udalost.kdo) ? udalost.kdo : (S.lide[0] || { o: {} }).o.id;
       const hl = q.o.id === kdo, z = (R.postavy || []).find((w) => w.kdo === 'vsichni' || (w.kdo === 0 ? hl : w.kdo === 'posadka' ? !hl && q.dil && hlavni && q.dil === hlavni.dil : w.kdo === 'ostatni' && !hl)); return z || null;
@@ -138,6 +140,7 @@ export class Scena {
       d.kola.forEach((c) => c.e.setAttribute('transform', 'rotate(' + r1(((u + proklouz) / c.r * 57.2958) % 360) + ' ' + c.x + ' ' + c.y + ')'));
       d.kliky.forEach(([e, osa]) => e.setAttribute('transform', 'rotate(' + r1(u / 26 * 57.2958 % 360) + ' ' + osa + ')'));
     }
+    const podleHodin = (p.pozyPodleHodin || []).find((q) => vHodinach(hodina, q.hodiny)), naMiste = podleHodin ? podleHodin.poza : p.poza || 'stoji';
     const ven = {};
     for (const q of S.lide) {
       const z = role(q), mimo = z && z.mimo != null, k = z ? sila : 0;
@@ -149,11 +152,11 @@ export class Scena {
       if (q.venku) {
         const c = z ? z.kdo : '', i = ven[c] = (ven[c] ?? -1) + 1, bx = q.x ?? 0, tx = mimo ? (V && V.kdo != null || p.naOsobu ? (q.dil ? q.dil.x : 0) : 0) + z.mimo + i * (z.rozestup || 0) : bx, w = u + (q.dil ? tx : mix(bx, tx, k));
         ukaz(q.venku.el, spi ? 0 : q.dil ? Math.max(0, 2 * k - 1) : 1);
-        q.venku.nastav({ x: w, y: py(w) + 1, uhel: z && z.poza === 'lezi' ? this.sklon(w, 25) * k : 0, poza: p.pobyt ? p.poza || 'stoji' : p.naOsobu ? 'chuze' : p.poza || 'stoji', do: z ? z.poza : jede || p.pobyt ? null : p.pozaStani || 'stoji', k: q.dil ? 1 : z ? k : jede || p.pobyt ? 0 : 1, draha: u, cas: x });
+        q.venku.nastav({ x: w, y: py(w) + 1, uhel: z && z.poza === 'lezi' ? this.sklon(w, 25) * k : 0, poza: p.pobyt ? naMiste : p.naOsobu ? 'chuze' : p.poza || 'stoji', do: z ? z.poza : jede || p.pobyt ? null : p.pozaStani || 'stoji', k: q.dil ? 1 : z ? k : jede || p.pobyt ? 0 : 1, draha: u, cas: x });
       }
     }
     // rekvizity: jen když mají důvod
-    const chci = [...(p.rekvizity || []).map((q) => [q, (!q.hodiny || (hodina >= q.hodiny[0] && hodina < q.hodiny[1])) && (!q.vecer || vecer) ? 1 : 0]), ...((R && R.rekvizity) || []).map((q) => [q, sila])];
+    const chci = [...(p.rekvizity || []).map((q) => [q, (!q.hodiny || vHodinach(hodina, q.hodiny)) && (!q.vecer || vecer) ? 1 : 0]), ...((R && R.rekvizity) || []).map((q) => [q, sila])];
     for (const e of S.rekvizity.values()) ukaz(e, 0);
     for (const [q, o] of chci) {
       if (!o) continue; let e = S.rekvizity.get(q); if (!e) S.rekvizity.set(q, e = kresba(S.el, this.k, q.kresba, q.barvy));

@@ -77,7 +77,8 @@ export function build(d, info) {
   o.rain = ''; for (let i = 0; i < 80; i++) { const x = R() * 2600 - 100, y = R() * 200; for (let j = -1; j < 6; j++) o.rain += 'M' + r1(x) + ' ' + r1(y + j * 200) + 'l-5 24'; }
   o.bars = SEG.filter((s) => !s.wait).map((s) => { const c = info(s.m).barva; return { x: px(s.ga), w: px(s.gb - s.ga), c: s.est ? 'repeating-linear-gradient(90deg, ' + c + ' 0 14px, #ffffff 14px 22px)' : c }; });
   const dur = (m) => m >= 90 ? Math.round(m / 60) + ' h' : Math.round(m) + ' min';
-  o.stops = STOP.map((z) => ({ a: z.a, b: z.b, x: px(z.a), w: px(z.b - z.a), t: (z.wait ? info(z.m).nazev : 'stojíme') + ' ' + dur(z.t1 - z.t0) }));
+  // zastávky do dvou minut se nepopisují, na ose by jen překážely
+  o.stops = STOP.filter((z) => z.wait || z.t1 - z.t0 >= 3).map((z) => ({ a: z.a, b: z.b, x: px(z.a), w: px(z.b - z.a), t: (z.wait ? info(z.m).nazev : 'stojíme') + ' ' + dur(z.t1 - z.t0) }));
   o.off = (t) => { let v = d.trasa[0].cas; for (const p of d.trasa) if (mins(p.cas) <= t) v = p.cas; return offs(v); };
   o.hm = (t) => { const q = new Date((t + o.off(t)) * 60000); return q.getUTCHours() + ':' + String(q.getUTCMinutes()).padStart(2, '0'); };
   const day = (t) => Math.floor((t + o.off(t)) / 1440), names = ['ne', 'po', 'út', 'st', 'čt', 'pá', 'so'];

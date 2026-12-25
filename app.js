@@ -131,7 +131,7 @@ function kresli() {
   scena.nakresli({ s, x, u: g, jede, udalost: ev, sila, hodina, vecer: p > 0.97 || p < -0.04 });
   const vb = 330 - S.py(g) + 1;
   E.udalost.style.display = ev ? '' : 'none';
-  if (ev) { napis(E.udH, ev.h); napis(E.udT, ev.t); styl(E.udalost, { left: uzke ? '24px' : 'calc(50% + 130px)', bottom: px(uzke ? (vb > 225 ? 100 : vb + 84) : vb + 42), width: uzke ? 'calc(100% - 48px)' : '290px' }); }
+  if (ev) { napis(E.udH, ev.h); napis(E.udT, ev.t); styl(E.udalost, { left: uzke ? '24px' : 'calc(50% + 130px)', bottom: px(uzke ? (vb > 225 ? 100 : vb + 84) : Math.min(vb + 42, H - top - ch - 34 - E.udalost.offsetHeight)), width: uzke ? 'calc(100% - 48px)' : '290px' }); }
   const drzi = S.stops.find((k) => x > k.a + 1 && x < k.b - 1); E.stojime.style.display = drzi ? '' : 'none'; if (drzi) napis(E.stojime, drzi.t);
   const asi = s.est ? '≈ ' : ''; napis(E.hodiny, asi + S.hm(t)); napis(E.tachometr, asi + km.toFixed(1).replace('.', ',') + ' km');
   styl(E.karty, { top: top + 'px', height: ch + 'px', transform: 'translateX(' + r1(-f * mezi) + 'px)' });
