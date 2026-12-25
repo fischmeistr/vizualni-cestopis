@@ -10,7 +10,7 @@ const HVEZDY = 'M-560 -400h.1M-430 -250h.1M-660 -180h.1M-380 -120h.1M-520 -60h.1
 // vrstvy krajiny odspodu nahoru: [klíč z data.js, výplň] nebo [klíč, null, obrys, šířka, čárkování]
 const POZADI = [['trees2', '#4f9a70'], ['bld2', '#e3a878'], ['bld', '#f8e8d2'], ['roofs', '#b9513a'], ['win', '#5b6f73'], ['trunks', null, '#6b4a35', 4], ['trees', '#2c7a57'], ['round', '#6fae5c'], ['rocks', '#8b9a9b'], ['rocks2', '#6d7d80'], ['ground', '#1d4a3d'],
   ['bPole', null, '#d9b64a', 16], ['bLouka', null, '#7fb457', 16], ['bLes', null, '#2c7a57', 16], ['bMesto', null, '#9b8f86', 16], ['bSkaly', null, '#8b9a9b', 16], ['water', '#3b9cc9'], ['waves', null, '#c5e8f5', 2], ['piers', '#d8cfc3'],
-  ['rail', null, '#2a3338', 5], ['rail', null, '#e9e4da', 2, '3 9'], ['road', null, '#3d474b', 8], ['road', null, '#ffffff', 1.5, '14 12'], ['dirt', null, '#8a6642', 9], ['dirt', null, '#dcc49b', 3, '3 11'], ['trail', null, '#ffffff', 7], ['trail', null, '#d3302a', 3, '12 7']];
+  ['rail', null, '#2a3338', 5], ['rail', null, '#e9e4da', 2, '3 9'], ['road', null, '#3d474b', 8], ['road', null, '#ffffff', 1.5, '14 12'], ['dirt', null, '#8a6642', 9], ['dirt', null, '#dcc49b', 3, '3 11'], ['stone', null, '#a89f91', 9], ['kameny', '#6f6a64'], ['kameny2', '#d3cbbe'], ['trail', null, '#ffffff', 7], ['trail', null, '#d3302a', 3, '12 7']];
 const NS = 'http://www.w3.org/2000/svg';
 const svg = (t, a = {}, ...deti) => { const e = document.createElementNS(NS, t); for (const k in a) if (a[k] != null) e.setAttribute(k, a[k]); e.append(...deti); return e; };
 const html = (t, trida, ...deti) => { const e = document.createElement(t); if (trida) e.className = trida; e.append(...deti); return e; };
@@ -105,7 +105,7 @@ function pustVideo(c, o) {
 }
 // Dlouhý text se do karty na malé obrazovce nemusí vejít: nejdřív se zmenší písmo, pak jde text posouvat.
 function vejdiSe(c, vyska) {
-  const klic = W + '×' + H; if (c.velikost === klic) return; c.velikost = klic; const t = c.telo.querySelector('.popis') || c.telo; let m = 1;
+  const klic = W + '×' + H; if (c.velikost === klic) return; c.velikost = klic; const t = c.telo.querySelector('.popis') || c.telo; let m = W < 720 || nizke ? 1 : Math.min(1.45, Math.max(1, vyska / 350));
   const pretika = () => t.scrollHeight > t.clientHeight + 1 || c.telo.scrollHeight > c.telo.clientHeight + 1;
   c.telo.classList.remove('posuvna'); c.telo.style.height = vyska + 'px'; do { c.telo.style.setProperty('--m', m); m = Math.round((m - 0.06) * 100) / 100; } while (pretika() && m > 0.75);
   c.telo.classList.toggle('posuvna', pretika()); c.telo.style.height = '';
@@ -124,10 +124,16 @@ function dojed(cil) {
   const od = x, t0 = performance.now(), f = (t) => { const u = Math.min(1, Math.max(0, (t - t0) / 1400)); posun(od + (cil - od) * u * u * (3 - 2 * u)); if (u < 1) snimek = requestAnimationFrame(f); };
   snimek = requestAnimationFrame(f);
 }
+// u každé nové karty se přehrávání zastaví a dál jede až po dalším kliknutí
 function prehraj() {
   if (hraje) return stuj();
   cancelAnimationFrame(snimek); if (x >= S.L - 10) posun(0); hraje = true; let minule = performance.now();
-  const f = (t) => { posun(x + Math.max(0, Math.min(50, t - minule)) * 0.17); minule = t; if (x >= S.L) return stuj(); snimek = requestAnimationFrame(f); };
+  const zastavky = S.cards.slice(1).map((c, i) => S.cards[i].x + (c.x - S.cards[i].x) * 0.76); // tady je nová karta celá na místě
+  const f = (t) => {
+    const d = Math.max(0, Math.min(50, t - minule)); minule = t;
+    const cil = x + d * 0.17, k = zastavky.find((q) => q > x + 0.01 && q <= cil); posun(k ?? cil); if (k) return stuj();
+    if (x >= S.L) return stuj(); snimek = requestAnimationFrame(f);
+  };
   snimek = requestAnimationFrame(f); kresli();
 }
 function ovladani() {
@@ -156,9 +162,9 @@ function kresli() {
   // karty
   const C = S.cards; let i = 0; while (i < C.length - 2 && x > C[i + 1].x) i++;
   const u = C.length > 1 ? Math.min(1, Math.max(0, ((x - C[i].x) / (C[i + 1].x - C[i].x || 1) - 0.25) / 0.5)) : 0, f = i + u * u * (3 - 2 * u);
-  // na telefonu se kopce snižují, aby zbylo místo na kartu: postavy zůstávají v pásu nad osou
-  const maly = uzke || nizke, vyska = 331 - S.py(g), dolu = maly ? Math.max(0, vyska - 172) * 0.85 : 0, pas = uzke ? 292 : nizke ? 278 : 384;
-  const cw = uzke ? W - 48 : nizke ? Math.min(560, W - 620) : Math.min(680, W - 160), mezi = cw + (uzke ? 40 : 84), top = nizke ? 26 : uzke ? 84 : 86, plna = Math.min(uzke ? 520 : 460, H - top - pas), BUBLINA = 84; let ch = plna;
+  // vysoké kopce se snižují (na telefonu víc), aby zbylo místo na kartu: postavy zůstávají v pásu nad osou
+  const maly = uzke || nizke, vyska = 331 - S.py(g), dolu = Math.max(0, vyska - (maly ? 172 : 185)) * 0.85, pas = uzke ? 292 : nizke ? 278 : 322;
+  const top = nizke ? 26 : uzke ? 84 : 86, plna = Math.min(uzke ? 520 : 720, H - top - pas), cw = uzke ? W - 48 : nizke ? Math.min(560, W - 620) : Math.min(1200, W - 160, Math.max(680, plna * 2)), mezi = cw + (uzke ? 40 : 84), BUBLINA = 84; let ch = plna;
   // obloha a počasí
   const w = S.wx(t), p = S.day(t); let q = 0; while (q < SKY.length - 2 && p > SKY[q + 1][0]) q++;
   const v = Math.min(1, Math.max(0, (p - SKY[q][0]) / (SKY[q + 1][0] - SKY[q][0]))), seda = w ? Math.max(0, w.cl - 40) / 60 * 0.8 : 0, tma = p < -0.04 || p > 1.04;
@@ -174,7 +180,7 @@ function kresli() {
   // událost: bublina se ukáže o něco dřív, scéna se do ní plynule přelije
   const trva = (e) => e.b > e.a, ev = S.evs.find((e) => x > e.a - (trva(e) ? 20 : 110) && x < e.b + (trva(e) ? 60 : 110));
   const rampa = ev ? (trva(ev) ? Math.min((x - ev.a + 6) / 45, (ev.b - x) / 45) : (70 - Math.abs(x - ev.a)) / 35) : 0, sila = Math.min(1, Math.max(0, rampa));
-  scena.nakresli({ s, x, u: g, jede, udalost: ev, sila, hodina, vecer: p > 0.97 || p < -0.04, prasi: jede && !mokro && S.nezpevneno(g), hrboly: jede && S.nezpevneno(g) });
+  scena.nakresli({ s, x, u: g, jede, udalost: ev, sila, hodina, vecer: p > 0.97 || p < -0.04, povrch: jede ? S.povrch(g) : '', mokro });
   // na telefonu karta uhne nahoru, aby se pod ni bublina vešla
   const okraj = ev ? Math.min(1, Math.max(0, Math.min((x - ev.a + (trva(ev) ? 20 : 110)) / 40, (ev.b + (trva(ev) ? 60 : 110) - x) / 40))) : 0; if (uzke) ch = plna - BUBLINA * okraj;
   const vb = vyska - dolu;

@@ -179,12 +179,12 @@ export class Scena {
 
   // x = posun časové osy, u = posun trasy, sila = nakolik právě běží událost (0 až 1)
   // prach za vozidlem na nezpevněné cestě
-  zvirPrach(u, S, sila) {
-    if (!this.prach) { this.prach = g(this.v.hraci); for (let i = 0; i < 7; i++) { const c = document.createElementNS(NS, 'circle'); c.setAttribute('fill', '#c2a26e'); this.prach.append(c); } }
+  zvirPrach(u, S, sila, barva) {
+    if (!this.prach) { this.prach = g(this.v.hraci); for (let i = 0; i < 7; i++) { const c = document.createElementNS(NS, 'circle'); this.prach.append(c); } }
     this.prach.style.display = sila ? '' : 'none'; if (!sila) return; const zad = u - S.sirka / 2 + 8;
-    [...this.prach.children].forEach((c, i, A) => { const f = (u / 90 + i / A.length) % 1, w = zad - f * 70 * sila; c.setAttribute('cx', r1(w)); c.setAttribute('cy', r1(this.py(w) - 4 - (f * 20 + (i % 3) * 3) * sila)); c.setAttribute('r', r1((4 + f * 13) * sila)); c.style.opacity = r1((1 - f) * 9) / 10; });
+    [...this.prach.children].forEach((c, i, A) => { const f = (u / 90 + i / A.length) % 1, w = zad - f * 70 * sila; c.setAttribute('fill', barva); c.setAttribute('cx', r1(w)); c.setAttribute('cy', r1(this.py(w) - 4 - (f * 20 + (i % 3) * 3) * sila)); c.setAttribute('r', r1((4 + f * 13) * sila)); c.style.opacity = r1((1 - f) * 9) / 10; });
   }
-  nakresli({ s, x, u, jede, udalost, sila, hodina, vecer, prasi, hrboly }) {
+  nakresli({ s, x, u, jede, udalost, sila, hodina, vecer, povrch, mokro }) {
     const S = this.sestava(s), p = S.p, R = sila > 0 && udalost.recept || null, py = this.py;
     for (const q of this.sestavy.values()) q.el.style.display = q === S ? '' : 'none';
     for (const o of this.odstavene) {
@@ -193,7 +193,7 @@ export class Scena {
       for (const w of o.q.ukaz || []) nastavStav(o.el, { ukaz: [w.co] }, tady && (!w.hodiny || vHodinach(hodina, w.hodiny)) ? 1 : 0);
     }
     if (S.kusy) for (const e of S.kusy.children) { const w = u + +e.dataset.x; e.setAttribute('transform', 'translate(' + r1(w) + ' ' + r1(py(w)) + ')'); }
-    this.zvirPrach(u, S, prasi && !R && p.draha === 'silnice' && S.dily.length ? p.skupina === 'jednostope' ? 0.5 : 1 : 0);
+    this.zvirPrach(u, S, povrch && !mokro && !R && p.draha === 'silnice' && S.dily.length ? (p.skupina === 'jednostope' ? 0.5 : 1) * (povrch === 'kamenity' ? 0.6 : 1) : 0, povrch === 'kamenity' ? '#b5aea2' : '#c2a26e');
     const hlavni = R && (S.lide.find((q) => q.o.id === udalost.kdo) || S.lide[0]), V = R && R.prostredek, spi = p.spi && vHodinach(hodina, p.spi);
     // [vlevo, vpravo]: věci u jednoho kola se rozloží na tu stranu, kde nestojí ostatní
     const vlevo = hlavni && hlavni.dil && S.dily.length > 1 && hlavni.dil.x < 0, strana = (v) => Array.isArray(v) ? v[vlevo ? 0 : 1] : v;
@@ -203,7 +203,7 @@ export class Scena {
     };
     for (const d of S.dily) {
       const w = u + d.x, moje = V && (V.kdo == null || (hlavni && hlavni.dil === d)), k = moje ? sila : 0, po = V && V.posun || [0, 0];
-      d.y = py(w) - 1 + (hrboly && p.draha === 'silnice' ? Math.sin((u + d.x) / 6) * 0.9 : 0); d.uhel = this.sklon(w, d.delka * 0.32) + (moje ? (V.naklon || 0) * k : 0); d.w = w + po[0] * k;
+      d.y = py(w) - 1 + (povrch && p.draha === 'silnice' ? povrch === 'kamenity' ? (Math.sin((u + d.x) / 4) + Math.sin((u + d.x) / 2.3)) * 1.1 : Math.sin((u + d.x) / 6) * 0.9 : 0); d.uhel = this.sklon(w, d.delka * 0.32) + (moje ? (V.naklon || 0) * k : 0); d.w = w + po[0] * k;
       d.el.setAttribute('transform', 'translate(' + r1(d.w) + ' ' + r1(d.y + po[1] * k) + ') rotate(' + r1(d.uhel) + ')' + (moje && V.vyska ? ' scale(1 ' + r1((1 + (V.vyska - 1) * k) * 100) / 100 + ')' : ''));
       if (moje || d.stav) { if (d.stav && d.stav !== V) nastavStav(d.obr, d.stav, 0); if (moje) nastavStav(d.obr, V, k); d.stav = moje ? V : null; }
       const proklouz = moje && V.kolaSeProtaceji ? x * 4 * k : 0;

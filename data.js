@@ -68,7 +68,7 @@ export function build(d, info, staty = {}) {
   const dilky = (a, b, f) => { let s = ''; for (let x = a; x < b;) { const k = Math.min(b, (Math.floor(x / DILEK) + 1) * DILEK); s += f(x, k); x = k; } return s; };
   const line = (a, b, dy) => dilky(a, b, (x, k) => usek(x, k < b ? k + 0.5 : k, dy));
   let seed = 7; const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const o = { L, SEG, P, py, xT, trees: '', trees2: '', trunks: '', bld: '', bld2: '', roofs: '', win: '', round: '', rocks: '', rocks2: '', water: '', waves: '', piers: '', bPole: '', bLouka: '', bLes: '', bMesto: '', bSkaly: '', rail: '', road: '', dirt: '', trail: '' };
+  const o = { L, SEG, P, py, xT, trees: '', trees2: '', trunks: '', bld: '', bld2: '', roofs: '', win: '', round: '', rocks: '', rocks2: '', water: '', waves: '', piers: '', bPole: '', bLouka: '', bLes: '', bMesto: '', bSkaly: '', rail: '', road: '', dirt: '', stone: '', kameny: '', kameny2: '', trail: '' };
   // mezi značkami obce stojí domy, i když je krajina v datech hrubší
   let okoli = d.okoli || []; for (const q of d.obce || []) if (ZN.some((z) => z.zdroj === q)) okoli = [...okoli.flatMap((z) => z.nazev || z.doKm <= q.odKm || z.odKm >= q.doKm ? [z] : [{ ...z, doKm: Math.min(z.doKm, q.odKm) }, { ...z, odKm: Math.max(z.odKm, q.doKm) }].filter((k) => k.doKm > k.odKm)), { odKm: q.odKm, doKm: q.doKm, typ: q.typ || 'vesnice' }];
   const Z = okoli.sort((a, b) => a.odKm - b.odKm).map((z) => ({ a: z.odKm <= 0 ? -1400 : xK(z.odKm), b: z.doKm >= P[P.length - 1].km ? LG + 1500 : xK(z.doKm), z: z.typ, n: z.nazev }));
@@ -101,10 +101,12 @@ export function build(d, info, staty = {}) {
       if (s && info(s.m).draha !== 'pesina') { o.piers += box(a, y - 8, b - a, 6); for (let x = a + 40; x < b - 20; x += 74) o.piers += box(x, y - 4, 9, 18); }
     }
   }
-  const nezp = (d.povrch || []).map((q) => [xK(q.odKm), xK(q.doKm)]); o.nezpevneno = (g) => nezp.some(([a, b]) => g > a && g < b);
+  const nezp = (d.povrch || []).map((q) => [xK(q.odKm), xK(q.doKm), q.typ]); o.povrch = (g) => (nezp.find(([a, b]) => g > a && g < b) || [])[2] || '';
+  // kameny různých velikostí, trochu vyčnívají nad cestu
+  const kameny = (a, b) => { for (let x = a + 3; x < b - 5; x += 5 + R() * 9) { const w = 4 + R() * 7, h = 3 + R() * 5, y = py(x) + 1 + R() * 3; o[R() > 0.45 ? 'kameny' : 'kameny2'] += 'M' + r1(x - w / 2) + ' ' + r1(y) + 'l' + r1(w * 0.2) + ' ' + r1(-h * 0.8) + 'l' + r1(w * 0.4) + ' ' + r1(-h * 0.2) + 'l' + r1(w * 0.4) + ' ' + r1(h * 0.5) + 'v' + r1(h * 0.5) + 'z'; } };
   SEG.forEach((s, i) => { if (s.wait) return; const a = i ? s.ga : -1400, b = i < SEG.length - 1 ? s.gb : LG + 1500; const D = { kolej: 'rail', pesina: 'trail', silnice: 'road' }[info(s.m).draha]; if (!D) return; if (D !== 'road') { o[D] += line(a, b, 0); return; }
     // nezpevněné kusy silnice mají vlastní vrstvu
-    let x = a; for (const [g0, g1] of nezp) { const p = Math.max(x, g0), q = Math.min(b, g1); if (q <= p) continue; if (p > x) o.road += line(x, p, 0); o.dirt += line(p, q, 0); x = q; } if (x < b) o.road += line(x, b, 0); });
+    let x = a; for (const [g0, g1, typ] of nezp) { const p = Math.max(x, g0), q = Math.min(b, g1); if (q <= p) continue; if (p > x) o.road += line(x, p, 0); o[typ === 'kamenity' ? 'stone' : 'dirt'] += line(p, q, 0); if (typ === 'kamenity') kameny(p, q); x = q; } if (x < b) o.road += line(x, b, 0); });
   o.ground = dilky(-1400, LG + 1500, (x, k) => usek(x, k + 0.7, 4) + 'V700H' + r1(x) + 'z');
   const hill = (n, base, amp, w) => { let q = 'M-1400 400V' + base, x = -1400; while (x < n) { q += 'q' + w / 2 + ' ' + r1(-amp * (0.7 + R() * 0.9)) + ' ' + w + ' 0'; x += w; } return q + 'V400z'; };
   o.far = hill(LG * 0.3 + 1700, 150, 170, 430); o.mid = hill(LG * 0.6 + 1700, 200, 150, 330);
