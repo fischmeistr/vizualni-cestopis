@@ -42,6 +42,8 @@ svg{display:block}
 .sipka{position:absolute;left:50%;margin-left:-9px;border:9px solid transparent;border-bottom:0;border-top-color:#c92b25;z-index:1;bottom:90px}
 .budik{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:112px;height:90px;background:#c92b25;color:#fff;text-align:center;font:700 27px/45px 'Barlow Condensed',sans-serif}
 .budik div+div{border-top:1px solid #fff}
+.budik .druh{height:45px;padding-top:3px;font-size:24px;line-height:24px}.budik small{display:block;font:600 14px/15px Barlow,sans-serif}.budik .stoji{background:#7c3a37}
+.vedlejsi{bottom:12px;color:#b9cdc6;font:500 16px/20px Barlow,sans-serif}
 .karty,.ram{position:absolute;left:50%}
 .karty{width:0}
 .karta{position:absolute;height:100%;border-radius:22px;overflow:hidden;background:#fff;color:#14302a}

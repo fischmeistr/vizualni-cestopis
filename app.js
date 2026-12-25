@@ -29,6 +29,8 @@ async function start() {
   const hledej = new URLSearchParams(location.search), jmeno = hledej.get('cesta') || location.hash.slice(1) || 'ukazka-autem';
   if (!/^[a-z0-9-]+$/.test(jmeno)) throw new Error('neplatný název cesty');
   const slozka = 'cesty/' + jmeno + '/', [knihovna, d] = await Promise.all([nacti('knihovna.json'), nacti(slozka + 'cesta.json')]);
+  // ?kilometry=druhy přepne kilometrovník jen pro prohlížení
+  if (hledej.get('kilometry')) d.cesta.kilometrovnik = { hlavni: ['pesky'], ...d.cesta.kilometrovnik, zpusob: hledej.get('kilometry') };
   if (d.format !== 'cestopis' || d.verze !== 2) throw new Error('neznámá verze souboru');
   info = popisDopravy(knihovna, d); S = build(d, info);
   S.cards.forEach((c) => { if (c.src) c.src = slozka + c.src; });
@@ -50,8 +52,8 @@ function postav() {
   E.udH = html('b'); E.udT = html('span'); E.udalost = html('div', 'udalost', E.udH, E.udT); E.udalost.setAttribute('role', 'status');
   const mista = (seznam, trida) => seznam.map((k) => styl(html('div', trida, k.t || ''), { left: k.x, width: k.w || '' }));
   E.casy = html('div', 'pas', ...mista(S.stops, 'stani'), ...mista(S.times, 'cas'));
-  E.kmy = html('div', 'pas', ...mista(S.places, 'misto'), ...S.evs.map((e) => styl(html('div', 'znacka', ikona(e.i, 22, { fill: '#14302a', 'fill-rule': 'evenodd' })), { left: e.x, bottom: e.y })), ...S.bars.map((b) => styl(html('div', 'pruh'), { left: b.x, width: b.w, background: b.c })), ...mista(S.kms, 'km'));
-  E.stojime = html('div', 'stojime'); E.hodiny = html('div'); E.tachometr = html('div');
+  E.kmy = html('div', 'pas', ...mista(S.places, 'misto'), ...S.evs.map((e) => styl(html('div', 'znacka', ikona(e.i, 22, { fill: '#14302a', 'fill-rule': 'evenodd' })), { left: e.x, bottom: e.y })), ...S.bars.map((b) => styl(html('div', 'pruh'), { left: b.x, width: b.w, background: b.c })), ...mista(S.kms, 'km'), ...mista(S.vedlejsi, 'vedlejsi'));
+  E.stojime = html('div', 'stojime'); E.hodiny = html('div'); E.tachN = html('span'); E.tachT = html('small'); E.tachometr = html('div', '', E.tachT, E.tachN);
   E.karty = html('div', 'karty', ...S.cards.map(karta)); E.ram = html('div', 'ram'); E.ram.setAttribute('aria-hidden', 'true');
   E.wxI = svg('path'); E.wx = html('span'); E.wxW = html('span');
   E.pocasi = html('div', 'pocasi', svg('svg', { width: 24, height: 24, viewBox: '0 0 24 24', 'aria-hidden': 'true', fill: 'none', stroke: '#14302a', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, E.wxI), E.wx, E.wxW);
@@ -133,7 +135,7 @@ function kresli() {
   E.udalost.style.display = ev ? '' : 'none';
   if (ev) { napis(E.udH, ev.h); napis(E.udT, ev.t); styl(E.udalost, { left: uzke ? '24px' : 'calc(50% + 130px)', bottom: px(uzke ? (vb > 225 ? 100 : vb + 84) : Math.min(vb + 42, H - top - ch - 34 - E.udalost.offsetHeight)), width: uzke ? 'calc(100% - 48px)' : '290px' }); }
   const drzi = S.stops.find((k) => x > k.a + 1 && x < k.b - 1); E.stojime.style.display = drzi ? '' : 'none'; if (drzi) napis(E.stojime, drzi.t);
-  const asi = s.est ? '≈ ' : ''; napis(E.hodiny, asi + S.hm(t)); napis(E.tachometr, asi + km.toFixed(1).replace('.', ',') + ' km');
+  const asi = s.est ? '≈ ' : ''; napis(E.hodiny, asi + S.hm(t)); const tach = S.tacho(s, km); napis(E.tachN, asi + tach.n.toFixed(1).replace('.', ',') + ' km'); napis(E.tachT, tach.t); E.tachometr.className = (tach.t ? 'druh' : '') + (tach.stoji ? ' stoji' : '');
   styl(E.karty, { top: top + 'px', height: ch + 'px', transform: 'translateX(' + r1(-f * mezi) + 'px)' });
   C.forEach((c, j) => { const videt = Math.abs(j - f) < 2.2; c.el.style.display = videt ? '' : 'none'; if (videt) { styl(c.el, { left: px(j * mezi - cw / 2), width: cw + 'px' }); styl(c.zavoj, { background: nebe, opacity: r1(Math.min(0.5, Math.abs(j - f) * 0.9) * 100) / 100 }); } });
   styl(E.ram, { top: top + 'px', width: cw + 24 + 'px', height: ch + 24 + 'px', borderColor: info(s.m).barva });

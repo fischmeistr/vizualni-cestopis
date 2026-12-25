@@ -15,6 +15,8 @@ function kresba(rodic, knihovna, jmeno, barvy = {}, doplnky = []) {
   e.innerHTML = knihovna.kresby[jmeno] || '';
   for (const k in barvy) for (const [n, c] of [[k, barvy[k]], [k + '-z', tmavsi(barvy[k])], [k + '-p', tmavsi(barvy[k])]]) e.style.setProperty('--' + n, c);
   e.querySelectorAll('[data-volitelne]').forEach((q) => { if (!doplnky.includes(q.dataset.volitelne)) q.remove(); });
+  // stav (bláto na karoserii, fólie v oknech) se ukáže, jen když si o něj řekne událost nebo pobyt; jako doplněk platí pořád
+  e.querySelectorAll('[data-stav]').forEach((q) => { if (doplnky.includes(q.dataset.stav)) q.removeAttribute('data-stav'); else q.style.display = 'none'; });
   return e;
 }
 
@@ -78,12 +80,19 @@ class Dil {
   }
 }
 
+// ukaz a skryj jsou jména stavů a doplňků, k = nakolik platí (0 až 1)
+function nastavStav(e, { ukaz: co = [], skryj = [] }, k) {
+  for (const n of co) e.querySelectorAll('[data-stav="' + n + '"]').forEach((q) => ukaz(q, k));
+  for (const n of skryj) e.querySelectorAll('[data-volitelne="' + n + '"]').forEach((q) => ukaz(q, 1 - k));
+}
+
 export class Scena {
   constructor(vrstvy, knihovna, cesta, profil) {
     this.v = vrstvy; this.k = knihovna; this.py = profil.py;
     this.lide = cesta.lide && cesta.lide.length ? cesta.lide : [{ id: 'cestovatel', postava: 'dospely', doplnky: ['batoh'] }];
     this.info = popisDopravy(knihovna, cesta);
-    this.sestavy = new Map();
+    this.sestavy = new Map(); this.odstavene = [];
+    profil.SEG.forEach((s, i) => { const p = this.info(s.m); if (p.odstavene) this.odstav(profil.SEG, i, p.odstavene); });
     // kulisy stojí na místě a jsou vidět už zdálky
     profil.SEG.forEach((s) => { const p = this.info(s.m); if (p.pobyt) (p.kulisy || []).forEach((q) => this.kulisa(q, s.ga)); });
     profil.evs.forEach((e) => { const s = profil.SEG.find((q) => e.a >= q.a && e.a <= q.b); e.recept = s ? recept(knihovna, e.typ, this.info(s.m)) : null; if (e.recept) (e.recept.kulisy || []).forEach((q) => this.kulisa(q, e.g)); });
@@ -91,6 +100,15 @@ export class Scena {
   kulisa(q, u) {
     const e = kresba(q.pred ? this.v.popredi : this.v.kulisy, this.k, q.kresba, q.barvy), x = u + q.x;
     e.setAttribute('transform', 'translate(' + r1(x) + ' ' + r1(this.py(x)) + ') rotate(' + r1(q.pred ? this.sklon(x, 40) : 0) + ')');
+  }
+  // prostředek, kterým se přijelo, zůstane stát u pobytu, dokud s ním někdo zase neodjede nebo nestojí jinde
+  odstav(useky, i, q) {
+    const m = [...useky.slice(0, i).reverse(), ...useky.slice(i + 1)].map((s) => s.m).find((k) => this.info(k).skupina === q.skupina), u = useky[i].ga;
+    if (!m) return;
+    const p = this.info(m), dal = useky.slice(i + 1).find((s) => s.m === m || (this.info(s.m).odstavene || {}).skupina === q.skupina), el = g(this.v.kulisy);
+    let x = u + p.dily.reduce((a, d) => a + d.delka, 0) / 2;
+    for (const d of p.dily) { x -= d.delka / 2; kresba(g(el, { transform: 'translate(' + r1(x) + ' ' + r1(this.py(x) - 1) + ') rotate(' + r1(this.sklon(x, d.delka * 0.32)) + ')' }), this.k, d.kresba, p.barvy, p.doplnky); x -= d.delka / 2; }
+    this.odstavene.push({ el, q, od: useky[i].a, po: useky[i].b, do: dal ? dal.a : Infinity });
   }
   sklon(x, pul) { return Math.atan2(this.py(x + pul) - this.py(x - pul), 2 * pul) * 57.2958; }
 
@@ -116,10 +134,12 @@ export class Scena {
       // kdo sedí vzadu, kreslí se dřív
       [...S.lide].sort((a, b) => (b.misto && b.misto.za ? 1 : 0) - (a.misto && a.misto.za ? 1 : 0)).forEach((q) => { if (q.dil) q.uvnitr = new Postava(q.dil.lide, this.k, q.o); });
     }
-    const chodci = S.lide.filter((q) => !q.dil), sum = chodci.reduce((a, q) => a + q.sirka, 0); let x = S.dily.length ? -S.sirka / 2 : sum / 2;
+    const chodci = S.lide.filter((q) => !q.dil), sum = chodci.reduce((a, q) => a + q.sirka, 0); let x = (S.dily.length ? -S.sirka / 2 : sum / 2) + (p.posunLidi || 0);
     chodci.forEach((q) => { q.x = x - q.sirka / 2; x -= q.sirka; });
     // kdo by se do prostředku nevešel, není vidět; u kol běží vedle
     S.lide.forEach((q) => { if (!S.dily.length || vedle(q.o)) q.venku = new Postava(el, this.k, q.o); });
+    // co má každý svoje (židle), stojí za ním
+    if (p.kOsobe) { S.kusy = g(null); el.prepend(S.kusy); S.lide.forEach((q) => p.kOsobe.forEach((w) => { const e = kresba(S.kusy, this.k, w.kresba, w.barvy); e.dataset.x = q.x + w.x; })); }
     S.rekvizity = new Map(); this.sestavy.set(klic, S); return S;
   }
 
@@ -127,7 +147,15 @@ export class Scena {
   nakresli({ s, x, u, jede, udalost, sila, hodina, vecer }) {
     const S = this.sestava(s), p = S.p, R = sila > 0 && udalost.recept || null, py = this.py;
     for (const q of this.sestavy.values()) q.el.style.display = q === S ? '' : 'none';
+    for (const o of this.odstavene) {
+      ukaz(o.el, x >= o.od && x < o.do ? 1 : 0); const tady = x < o.po ? 1 : 0;
+      nastavStav(o.el, { skryj: o.q.skryj }, tady && Math.min(1, (x - o.od) / 60, (o.po - x) / 60));
+      for (const w of o.q.ukaz || []) nastavStav(o.el, { ukaz: [w.co] }, tady && (!w.hodiny || vHodinach(hodina, w.hodiny)) ? 1 : 0);
+    }
+    if (S.kusy) for (const e of S.kusy.children) { const w = u + +e.dataset.x; e.setAttribute('transform', 'translate(' + r1(w) + ' ' + r1(py(w)) + ')'); }
     const hlavni = R && (S.lide.find((q) => q.o.id === udalost.kdo) || S.lide[0]), V = R && R.prostredek, spi = p.spi && vHodinach(hodina, p.spi);
+    // [vlevo, vpravo]: věci u jednoho kola se rozloží na tu stranu, kde nestojí ostatní
+    const vlevo = hlavni && hlavni.dil && S.dily.length > 1 && hlavni.dil.x < 0, strana = (v) => Array.isArray(v) ? v[vlevo ? 0 : 1] : v;
     const role = (q) => {
       if (!R) return null; const kdo = udalost.kdo && S.lide.some((w) => w.o.id === udalost.kdo) ? udalost.kdo : (S.lide[0] || { o: {} }).o.id;
       const hl = q.o.id === kdo, z = (R.postavy || []).find((w) => w.kdo === 'vsichni' || (w.kdo === 0 ? hl : w.kdo === 'posadka' ? !hl && q.dil && hlavni && q.dil === hlavni.dil : w.kdo === 'ostatni' && !hl)); return z || null;
@@ -136,6 +164,7 @@ export class Scena {
       const w = u + d.x, moje = V && (V.kdo == null || (hlavni && hlavni.dil === d)), k = moje ? sila : 0, po = V && V.posun || [0, 0];
       d.y = py(w) - 1; d.uhel = this.sklon(w, d.delka * 0.32) + (moje ? (V.naklon || 0) * k : 0); d.w = w + po[0] * k;
       d.el.setAttribute('transform', 'translate(' + r1(d.w) + ' ' + r1(d.y + po[1] * k) + ') rotate(' + r1(d.uhel) + ')' + (moje && V.vyska ? ' scale(1 ' + r1((1 + (V.vyska - 1) * k) * 100) / 100 + ')' : ''));
+      if (moje || d.stav) { if (d.stav && d.stav !== V) nastavStav(d.obr, d.stav, 0); if (moje) nastavStav(d.obr, V, k); d.stav = moje ? V : null; }
       const proklouz = moje && V.kolaSeProtaceji ? x * 4 * k : 0;
       d.kola.forEach((c) => c.e.setAttribute('transform', 'rotate(' + r1(((u + proklouz) / c.r * 57.2958) % 360) + ' ' + c.x + ' ' + c.y + ')'));
       d.kliky.forEach(([e, osa]) => e.setAttribute('transform', 'rotate(' + r1(u / 26 * 57.2958 % 360) + ' ' + osa + ')'));
@@ -150,18 +179,18 @@ export class Scena {
       }
       if (mimo && !q.venku) q.venku = new Postava(S.el, this.k, q.o);
       if (q.venku) {
-        const c = z ? z.kdo : '', i = ven[c] = (ven[c] ?? -1) + 1, bx = q.x ?? 0, tx = mimo ? (V && V.kdo != null || p.naOsobu ? (q.dil ? q.dil.x : 0) : 0) + z.mimo + i * (z.rozestup || 0) : bx, w = u + (q.dil ? tx : mix(bx, tx, k));
+        const c = z ? z.kdo : '', i = ven[c] = (ven[c] ?? -1) + 1, bx = q.x ?? 0, tx = mimo ? (V && V.kdo != null || p.naOsobu ? (q.dil ? q.dil.x : 0) : 0) + strana(z.mimo) + i * (z.rozestup || 0) : bx, w = u + (q.dil ? tx : mix(bx, tx, k));
         ukaz(q.venku.el, spi ? 0 : q.dil ? Math.max(0, 2 * k - 1) : 1);
         q.venku.nastav({ x: w, y: py(w) + 1, uhel: z && z.poza === 'lezi' ? this.sklon(w, 25) * k : 0, poza: p.pobyt ? naMiste : p.naOsobu ? 'chuze' : p.poza || 'stoji', do: z ? z.poza : jede || p.pobyt ? null : p.pozaStani || 'stoji', k: q.dil ? 1 : z ? k : jede || p.pobyt ? 0 : 1, draha: u, cas: x });
       }
     }
     // rekvizity: jen když mají důvod
-    const chci = [...(p.rekvizity || []).map((q) => [q, (!q.hodiny || vHodinach(hodina, q.hodiny)) && (!q.vecer || vecer) ? 1 : 0]), ...((R && R.rekvizity) || []).map((q) => [q, sila])];
+    const chci = [...(p.rekvizity || []).map((q) => [q, (!q.hodiny || vHodinach(hodina, q.hodiny)) && (!q.vecer || vecer) ? q.nabeh ? Math.max(0.02, Math.min(1, (x - s.a) / 60, (s.b - x) / 60)) : 1 : 0]), ...((R && R.rekvizity) || []).map((q) => [q, sila])];
     for (const e of S.rekvizity.values()) ukaz(e, 0);
     for (const [q, o] of chci) {
       if (!o) continue; let e = S.rekvizity.get(q); if (!e) S.rekvizity.set(q, e = kresba(S.el, this.k, q.kresba, q.barvy));
       const d = S.dily[0], kotva = q.kotva && p[q.kotva], zaklad = q.u != null && hlavni ? hlavni.dil ? hlavni.dil.x : hlavni.x || 0 : 0;
-      const w = kotva && d ? d.w + kotva[0] : u + zaklad + q.x, y = (kotva && d ? d.y + kotva[1] : py(w) + (q.y || 0)), f = x / 9;
+      const w = kotva && d ? d.w + kotva[0] : u + zaklad + strana(q.x), y = (kotva && d ? d.y + kotva[1] : py(w) + (q.y || 0)), f = x / 9;
       const pohyb = q.pohyb === 'stoupat' ? ' translate(' + r1(Math.sin(f / 3) * 5) + ' ' + r1(Math.sin(f / 4) * 4) + ')' : q.pohyb === 'chvet' ? ' scale(' + r1((1 + 0.1 * Math.sin(f)) * 100) / 100 + ')' : '';
       ukaz(e, o); e.setAttribute('transform', 'translate(' + r1(w) + ' ' + r1(y) + ')' + pohyb);
     }

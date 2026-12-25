@@ -17,7 +17,7 @@ export function build(d, info) {
     const t0 = mins(u.od), t1 = mins(u.do), at = (t) => ({ t, km: lin(T, t, 't', 'km'), e: lin(T, t, 't', 'e') });
     const pts = [at(t0), ...T.filter((p) => p.t > t0 && p.t < t1), at(t1)], k0 = pts[0].km, dk = pts[pts.length - 1].km - k0, dt = t1 - t0, wait = stays(u.doprava);
     const n = obs.filter((o) => mins(o.cas) >= t0 && mins(o.cas) < t1).length;
-    const w = u.doprava === 'nocleh' ? Math.min(1100, Math.max(700, 430 * n, 32 * Math.sqrt(dt))) : wait ? Math.min(600, Math.max(200, 430 * (n - 1), 60 * Math.sqrt(dt))) : Math.max(500, 430 * n, 140 * Math.sqrt(dt) + 90 * Math.sqrt(dk));
+    const w = info(u.doprava).spi ? Math.min(1100, Math.max(700, 430 * n, 32 * Math.sqrt(dt))) : wait ? Math.min(600, Math.max(200, 430 * (n - 1), 60 * Math.sqrt(dt))) : Math.max(500, 430 * n, 140 * Math.sqrt(dt) + 90 * Math.sqrt(dk));
     const sx = X, sg = Gx, span = (d, k) => w * (dk ? (d / dt + k / dk) / 2 : d / dt);
     if (!P.length) P.push({ x: 0, g: 0, t: t0, km: k0, e: pts[0].e });
     for (let i = 1; i < pts.length; i++) {
@@ -86,17 +86,36 @@ export function build(d, info) {
   const first = day(P[0].t), last = day(P[P.length - 1].t), title = {}; (d.dny || []).forEach((q) => { title[Math.round(Date.parse(q.den) / 864e5)] = q.nazev; });
   o.dayOf = (t) => day(t) - first; o.days = [];
   for (let n = first; n <= last; n++) { const g = SEG.find((q) => !q.wait && day(q.t0) === n), m = P.find((p) => day(p.t) >= n); o.days.push({ x: n === first ? 0 : g ? g.a : Math.min(L, xT(n * 1440 - o.off(m.t))), n: n - first + 1, lab: 'Den ' + (n - first + 1), date: dw(n), name: title[n] || '' }); }
-  o.times = []; o.kms = []; let lt = -99, lk = -99;
+  // kilometrovník: celkem | hlavni (počítá jen hlavní druhy dopravy) | druhy (každý druh má svůj součet) | usek (každý úsek od nuly)
+  const km = d.cesta.kilometrovnik || {}, zpusob = km.zpusob || 'druhy', jak = (m) => info(m).jak || info(m).nazev.toLowerCase(), hl = (m) => zpusob !== 'hlavni' || (km.hlavni || []).some((q) => q === m || q === info(m).druh);
+  const cislo = (n) => String(Math.round(n * 10) / 10).replace('.', ','), soucet = new Map();
+  for (const s of SEG) {
+    s.hl = hl(s.m); if (s.wait) continue;
+    const klic = zpusob === 'celkem' ? '' : zpusob === 'hlavni' ? (s.hl ? 'h' : 'v' + s.a) : zpusob === 'druhy' ? jak(s.m) : s.a, z = soucet.get(klic) || 0;
+    s.posun = zpusob === 'celkem' ? 0 : z - s.k0; soucet.set(klic, z + s.k1 - s.k0);
+  }
+  // při čekání a vedlejší dopravě platí poslední započítaný stav, před prvním započítaným úsekem nula
+  const prvni = SEG.find((s) => !s.wait && s.hl);
+  o.tacho = (s, k) => {
+    if (zpusob === 'celkem') return { n: k, t: '' };
+    const q = !s.wait && s.hl ? s : (SEG.slice(0, SEG.indexOf(s)).reverse().find((w) => !w.wait && w.hl)), v = q || prvni;
+    if (!v) return { n: k, t: '' };
+    return { n: q ? Math.min(k, q.k1) + q.posun : v.k0 + v.posun, t: zpusob === 'hlavni' && km.hlavni.length > 1 ? '' : jak(v.m), stoji: !s.hl && !s.wait };
+  };
+  o.times = []; o.kms = []; o.vedlejsi = []; let lt = -99, lk = -99;
   for (const s of SEG) {
     const st = [5, 10, 15, 30, 60, 120, 240].find((q) => q * (s.b - s.a) / (s.t1 - s.t0) >= 100) || 480;
     for (let t = Math.ceil(s.t0 / st) * st; t < s.t1; t += st) { const x = xT(t); if (x - lt > 58) { o.times.push({ x: px(x), t: o.hm(t) === '0:00' ? dw(day(t)) : o.hm(t) }); lt = x; } }
     if (s.wait || s.k1 <= s.k0) continue;
+    if (!s.hl) { for (let x = s.ga + 14; x < s.gb - 60; x += 250) o.vedlejsi.push({ x: px(x), t: jak(s.m) + ' ' + cislo(s.k1 - s.k0) + ' km' }); lk = s.gb - 20; continue; }
     const sk = [1, 2, 5, 10, 20, 50, 100, 200].find((q) => q * (s.gb - s.ga) / (s.k1 - s.k0) >= 64) || 500;
-    for (let k = Math.ceil(s.k0 / sk) * sk; k < s.k1; k += sk) { const x = xK(k); if (x - lk > 58) { o.kms.push({ x: px(x), t: k + ' km' }); lk = x; } }
+    for (let k = Math.ceil((s.k0 + s.posun) / sk - 1e-6) * sk; k < s.k1 + s.posun; k += sk) { const x = lin([{ g: s.ga, km: s.k0 }, ...G.filter((p) => p.km > s.k0 && p.km < s.k1), { g: s.gb, km: s.k1 }], k - s.posun, 'km', 'g'); if (x - lk > 58) { o.kms.push({ x: px(x), t: k + ' km' }); lk = x; } }
   }
   o.evs = evs.map((e) => { const x = xT(mins(e.cas)), gx = gT(mins(e.cas)), i = info.ikona(e.typ); return { a: x, b: e.do ? xT(mins(e.do)) : x, typ: e.typ, kdo: e.kdo, g: gx, h: e.nadpis, t: e.text || '', x: px(gx), y: px(Math.max(118, 330 - py(gx) - 52)), i }; });
-  const walk = SEG.filter((s) => info(s.m).draha === 'pesina').reduce((q, s) => q + s.k1 - s.k0, 0), n0 = (n) => String(Math.round(n));
-  const sum = n0(P[P.length - 1].km) + ' km' + (walk ? ', z toho ' + n0(walk) + ' pěšky' : '') + '. ' + (o.days.length > 1 ? o.days.length + (o.days.length < 5 ? ' dny' : ' dní') + ', od ' + dm(first) + ' do ' + dm(last) + ' ' + new Date(last * 864e5).getUTCFullYear() + '.' : 'Od ' + o.hm(P[0].t) + ' do ' + o.hm(P[P.length - 1].t) + '.');
+  // souhrn: nejdřív hlavní druhy dopravy, pak ostatní podle délky
+  const n0 = (n) => n && n < 10 ? cislo(n) : String(Math.round(n)), podle = new Map(); SEG.forEach((s) => { if (!s.wait) { const q = podle.get(jak(s.m)) || { j: jak(s.m), k: 0, hl: s.hl && zpusob === 'hlavni' }; q.k += s.k1 - s.k0; podle.set(q.j, q); } });
+  const druhy = [...podle.values()].sort((a, b) => b.hl - a.hl || b.k - a.k).map((q) => q.j + ' ' + n0(q.k) + ' km'), cele = druhy.join(', ');
+  const sum = cele[0].toUpperCase() + cele.slice(1) + '. ' + (o.days.length > 1 ? o.days.length + (o.days.length < 5 ? ' dny' : ' dní') + ', od ' + dm(first) + ' do ' + dm(last) + ' ' + new Date(last * 864e5).getUTCFullYear() + '.' : 'Od ' + o.hm(P[0].t) + ' do ' + o.hm(P[P.length - 1].t) + '.');
   o.cards = [{ x: 0, plain: true, bg: '#14302a', fg: '#ffffff', h: d.cesta.nazev, t: d.cesta.perex || '', sum, big: true }].concat(obs.map((c) => {
     const x = xT(mins(c.cas)), full = c.typ === 'foto' || c.typ === 'video';
     return { x, plain: c.typ === 'text', full, split: c.typ === 'foto-text', vid: c.typ === 'video', src: c.nahled || c.soubor, alt: c.popis || '', h: c.nadpis, t: c.text || '', sum: '', bg: full ? '#14302a' : '#ffffff', fg: full ? '#ffffff' : '#14302a' };
